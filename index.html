@@ -1,0 +1,1280 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌧️ AI Monsoon Forecasting - Future Predictions</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh; padding: 20px;
+            color: #333;
+        }
+        .container { 
+            max-width: 1400px; 
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+        }
+        header { 
+            background: linear-gradient(135deg, #2c3e50 0%, #3498db 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        header h1 { 
+            font-size: 3em; 
+            margin-bottom: 10px;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.4);
+        }
+        header p { 
+            font-size: 1.3em; 
+            opacity: 0.95;
+            margin-bottom: 8px;
+        }
+        .sub-header {
+            background: linear-gradient(135deg, #34495e 0%, #2c3e50 100%);
+            color: #ecf0f1;
+            padding: 18px;
+            text-align: center;
+            font-size: 1.15em;
+            font-weight: 500;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 450px 1fr;
+            gap: 0;
+            min-height: 700px;
+        }
+
+        .location-section {
+            background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 30px;
+            border-right: 3px solid #dee2e6;
+            overflow-y: auto;
+            max-height: 850px;
+        }
+
+        .results-section {
+            background: white;
+            padding: 35px;
+            overflow-y: auto;
+            max-height: 850px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            border: 2px solid #e9ecef;
+            transition: all 0.3s;
+        }
+
+        .card:hover {
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+
+        .card h2 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.5em;
+            border-bottom: 3px solid #3498db;
+            padding-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 10px;
+            color: #2c3e50;
+            font-weight: 600;
+            font-size: 1.05em;
+        }
+
+        .input-group select, .input-group input {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-size: 15px;
+            transition: all 0.3s;
+            background: white;
+        }
+
+        .input-group select:focus, .input-group input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 4px rgba(52, 152, 219, 0.1);
+        }
+
+        .forecast-days-selector {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .day-btn {
+            padding: 12px;
+            background: white;
+            border: 2px solid #bdc3c7;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: 600;
+        }
+
+        .day-btn.active {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border-color: #3498db;
+        }
+
+        .day-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-top: 10px;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(52, 152, 219, 0.4);
+        }
+
+        .btn:disabled {
+            background: linear-gradient(135deg, #bdc3c7 0%, #95a5a6 100%);
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .region-buttons {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            max-height: 300px;
+            overflow-y: auto;
+        }
+
+        .region-btn {
+            padding: 14px 12px;
+            background: white;
+            border: 2px solid #bdc3c7;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            font-size: 13px;
+            font-weight: 500;
+        }
+
+        .region-btn:hover, .region-btn.active {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            border-color: #3498db;
+            transform: scale(1.05);
+        }
+
+        /* Export Buttons Styles */
+        .export-section {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            padding: 25px;
+            border-radius: 15px;
+            margin: 25px 0;
+            box-shadow: 0 5px 20px rgba(39, 174, 96, 0.3);
+        }
+
+        .export-section h3 {
+            color: white;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .export-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .export-btn {
+            padding: 15px 20px;
+            background: white;
+            color: #27ae60;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .export-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+            background: #f0f0f0;
+        }
+
+        .export-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .probability-display {
+            text-align: center;
+            padding: 50px 30px;
+            margin: 25px 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 10px 40px rgba(102, 126, 234, 0.4);
+        }
+
+        .probability-value {
+            font-size: 5.5em;
+            font-weight: bold;
+            margin: 15px 0;
+            text-shadow: 4px 4px 8px rgba(0,0,0,0.3);
+        }
+
+        .forecast-date-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.2);
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 1.2em;
+            margin-top: 10px;
+            font-weight: 600;
+        }
+
+        .confidence-badge {
+            display: inline-block;
+            background: rgba(255,255,255,0.25);
+            padding: 10px 25px;
+            border-radius: 25px;
+            font-size: 1.15em;
+            margin-top: 12px;
+            font-weight: 600;
+        }
+
+        .daily-forecast-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .forecast-day-card {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            padding: 20px 15px;
+            border-radius: 12px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+            transition: all 0.3s;
+        }
+
+        .forecast-day-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.5);
+        }
+
+        .forecast-day-card .day {
+            font-size: 1.1em;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        .forecast-day-card .prob {
+            font-size: 2em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .forecast-day-card .status {
+            font-size: 0.9em;
+            opacity: 0.95;
+        }
+
+        .alert-box {
+            padding: 30px;
+            border-radius: 15px;
+            margin: 30px 0;
+            border-left: 8px solid;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .alert-high { 
+            border-color: #27ae60; 
+            background: linear-gradient(135deg, #d5f4e6 0%, #a8e6cf 100%); 
+        }
+        .alert-medium_high { 
+            border-color: #f39c12; 
+            background: linear-gradient(135deg, #fef5e7 0%, #fdeaa3 100%); 
+        }
+        .alert-medium { 
+            border-color: #e67e22; 
+            background: linear-gradient(135deg, #fdf2e9 0%, #fad7a0 100%); 
+        }
+        .alert-low { 
+            border-color: #e74c3c; 
+            background: linear-gradient(135deg, #fdedec 0%, #f5b7b1 100%); 
+        }
+
+        .alert-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #2c3e50;
+        }
+
+        .season-context {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            margin: 20px 0;
+            font-size: 1.05em;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .weather-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            gap: 15px;
+            margin: 25px 0;
+        }
+
+        .weather-item {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .weather-item .icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .weather-item .value {
+            font-size: 1.6em;
+            font-weight: bold;
+            margin: 8px 0;
+        }
+
+        .weather-item .label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .section-title {
+            margin: 30px 0 20px;
+            color: #2c3e50;
+            font-size: 1.4em;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            border-bottom: 2px solid #e9ecef;
+            padding-bottom: 10px;
+        }
+
+        .crop-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 20px 0;
+        }
+
+        .crop-tag {
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            padding: 12px 22px;
+            border-radius: 30px;
+            font-size: 15px;
+            font-weight: 600;
+            box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .actions-list {
+            margin: 20px 0;
+        }
+
+        .action-item {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 18px 20px;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            border-left: 5px solid #3498db;
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            font-size: 1.05em;
+        }
+
+        .action-item::before {
+            content: '✓';
+            background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 80px 30px;
+        }
+
+        .spinner {
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid #3498db;
+            border-radius: 50%;
+            width: 70px;
+            height: 70px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 25px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .location-info {
+            background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+            color: white;
+            padding: 18px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .data-quality {
+            background: linear-gradient(135deg, #ecf0f1 0%, #bdc3c7 100%);
+            padding: 18px;
+            border-radius: 12px;
+            margin-top: 25px;
+            font-size: 0.95em;
+            color: #2c3e50;
+            text-align: center;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: #7f8c8d;
+        }
+
+        .empty-state .icon {
+            font-size: 5em;
+            margin-bottom: 20px;
+            opacity: 0.3;
+        }
+
+        footer {
+            background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
+            color: #ecf0f1;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+            
+            .location-section {
+                border-right: none;
+                border-bottom: 3px solid #dee2e6;
+                max-height: none;
+            }
+
+            .export-buttons {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2.2em;
+            }
+            
+            .forecast-days-selector {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .daily-forecast-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌧️ AI-Driven Monsoon Forecasting</h1>
+            <p>Future Weather Predictions for Smart Farming</p>
+            <p>Powered by NASA POWER Satellite Data & Machine Learning</p>
+        </header>
+
+        <div class="sub-header">
+            📅 Select your location and forecast date for personalized monsoon predictions
+        </div>
+
+        <div class="main-content">
+            <!-- Location Selection -->
+            <div class="location-section">
+                <div class="card">
+                    <h2><span>📍</span> Location Selection</h2>
+                    
+                    <div class="input-group">
+                        <label for="country-select">Country:</label>
+                        <select id="country-select" onchange="loadStates()">
+                            <option value="">-- Choose Country --</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="state-select">State/Region:</label>
+                        <select id="state-select" onchange="loadCities()" disabled>
+                            <option value="">-- First choose country --</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="city-select">City/Village:</label>
+                        <select id="city-select" disabled>
+                            <option value="">-- First choose state --</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label for="location-name">Custom Name (Optional):</label>
+                        <input type="text" id="location-name" placeholder="e.g., My Farm">
+                    </div>
+
+                    <div class="input-group">
+                        <label>Forecast Period (Days Ahead):</label>
+                        <div class="forecast-days-selector">
+                            <div class="day-btn active" onclick="selectForecastDays(3)">3 Days</div>
+                            <div class="day-btn" onclick="selectForecastDays(7)">7 Days</div>
+                            <div class="day-btn" onclick="selectForecastDays(14)">14 Days</div>
+                            <div class="day-btn" onclick="selectForecastDays(30)">30 Days</div>
+                        </div>
+                    </div>
+
+                    <button class="btn" id="get-forecast-btn" onclick="getForecast()">
+                        🔮 Get Future Forecast
+                    </button>
+
+                    <div style="margin-top: 25px;">
+                        <h3 style="color: #2c3e50; margin-bottom: 15px;">🌾 Popular Regions</h3>
+                        <div class="region-buttons" id="region-buttons"></div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h2><span>ℹ️</span> System Info</h2>
+                    <div style="background: #f8f9fa; padding: 15px; border-radius: 10px;">
+                        <p style="margin: 8px 0;"><strong>Data:</strong> NASA POWER Satellite</p>
+                        <p style="margin: 8px 0;"><strong>Coverage:</strong> India (All States)</p>
+                        <p style="margin: 8px 0;"><strong>AI Model:</strong> XGBoost</p>
+                        <p style="margin: 8px 0;"><strong>Accuracy:</strong> ~85%</p>
+                        <p style="margin: 8px 0;"><strong>Forecast:</strong> Up to 30 days</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="results-section">
+                <div class="card">
+                    <h2><span>📊</span> Forecast Results</h2>
+                    
+                    <div id="empty-state" class="empty-state">
+                        <div class="icon">🔮</div>
+                        <h3>No Forecast Generated</h3>
+                        <p>Select a location and forecast period to get AI predictions</p>
+                    </div>
+
+                    <div id="location-info" class="location-info hidden"></div>
+
+                    <div id="loading" class="loading hidden">
+                        <div class="spinner"></div>
+                        <p><strong>Analyzing historical weather patterns...</strong></p>
+                        <p>Generating AI predictions for your location</p>
+                        <p>This may take 15-20 seconds</p>
+                    </div>
+
+                    <div id="forecast-data" class="hidden">
+                        <!-- Export Section -->
+                        <div class="export-section">
+                            <h3><span>📥</span> Download Forecast Data</h3>
+                            <div class="export-buttons">
+                                <!-- <button class="export-btn" onclick="downloadCSV()">
+                                    <span>📄</span> Complete CSV Report
+                                </button> -->
+                                <button class="export-btn" onclick="downloadJSON()">
+                                    <span>📋</span> Complete JSON Data
+                                </button>
+                                <button class="export-btn" onclick="downloadRawNASA()">
+                                    <span>🛰️</span> Raw NASA Data (180 Days)
+                                </button>
+                                <button class="export-btn" onclick="printReport()">
+                                    <span>🖨️</span> Print Report
+                                </button>
+                            </div>
+                            <p style="color: white; margin-top: 15px; font-size: 0.9em; text-align: center;">
+                                💡 CSV includes all historical data (30 days) + future predictions<br>
+                                🛰️ Raw NASA data includes full 180-day historical weather records
+                            </p>
+                        </div>
+
+                        <!-- Main Prediction -->
+                        <div class="probability-display" id="probability-card">
+                            <div style="font-size: 1.5em; opacity: 0.95; margin-bottom: 8px;">Monsoon Probability</div>
+                            <div class="forecast-date-badge" id="target-date">Loading...</div>
+                            <div class="probability-value" id="probability-value">--</div>
+                            <div class="confidence-badge" id="confidence-level">-- CONFIDENCE</div>
+                        </div>
+
+                        <!-- 7-Day Forecast -->
+                        <h3 class="section-title"><span>📅</span> 7-Day Forecast Overview</h3>
+                        <div class="daily-forecast-grid" id="daily-forecast"></div>
+
+                        <!-- Seasonal Context -->
+                        <div class="season-context" id="season-context"></div>
+
+                        <!-- Alert -->
+                        <div class="alert-box" id="alert-box">
+                            <div class="alert-title">
+                                <span id="alert-icon">⚠️</span>
+                                <span id="alert-level">ALERT</span>
+                            </div>
+                            <div>
+                                <p id="alert-message" style="margin: 10px 0; font-size: 1.05em;"></p>
+                                <p style="margin: 10px 0;"><strong>Recommendation:</strong> <span id="recommendation"></span></p>
+                                <p style="margin: 10px 0;"><strong>Timeline:</strong> <span id="timeline"></span></p>
+                                <p style="margin: 10px 0;"><strong>Risk Level:</strong> <span id="risk-level"></span></p>
+                            </div>
+                        </div>
+
+                        <!-- Current Weather -->
+                        <h3 class="section-title"><span>🌤️</span> Current Weather (Latest Data)</h3>
+                        <div class="weather-grid">
+                            <div class="weather-item">
+                                <div class="icon">🌡️</div>
+                                <div class="value" id="temperature">--</div>
+                                <div class="label">Temperature</div>
+                            </div>
+                            <div class="weather-item">
+                                <div class="icon">💧</div>
+                                <div class="value" id="humidity">--</div>
+                                <div class="label">Humidity</div>
+                            </div>
+                            <div class="weather-item">
+                                <div class="icon">🌧️</div>
+                                <div class="value" id="rainfall">--</div>
+                                <div class="label">Recent Rain</div>
+                            </div>
+                            <div class="weather-item">
+                                <div class="icon">💨</div>
+                                <div class="value" id="wind-speed">--</div>
+                                <div class="label">Wind Speed</div>
+                            </div>
+                        </div>
+
+                        <!-- Crops -->
+                        <h3 class="section-title"><span>🌾</span> Recommended Crops</h3>
+                        <div class="crop-list" id="crop-list"></div>
+
+                        <!-- Actions -->
+                        <h3 class="section-title"><span>✅</span> Farming Actions</h3>
+                        <div class="actions-list" id="actions-list"></div>
+
+                        <!-- Data Quality -->
+                        <div class="data-quality" id="data-quality-info"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer>
+            <p>🌍 AI-Powered Weather Predictions for Indian Agriculture</p>
+            <p>📡 Real-time NASA Data • 🤖 Machine Learning Forecasts • 🌾 Farmer-Focused Insights</p>
+            <p>© 2024 AI-Driven Monsoon Forecasting - Helping Farmers Plan Ahead</p>
+        </footer>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:5000';
+        let currentCoords = null;
+        let selectedDays = 3;
+        let currentForecastData = null; // Store forecast data for export
+
+        window.addEventListener('load', function() {
+            loadCountries();
+            loadPopularRegions();
+            testAPI();
+        });
+
+        async function testAPI() {
+            try {
+                const response = await fetch(`${API_BASE}/api/health`);
+                const data = await response.json();
+                console.log('✅ API Health:', data);
+            } catch (error) {
+                console.error('❌ API offline:', error);
+            }
+        }
+
+        async function loadCountries() {
+            try {
+                const response = await fetch(`${API_BASE}/api/locations/countries`);
+                const data = await response.json();
+                const select = document.getElementById('country-select');
+                select.innerHTML = '<option value="">-- Choose Country --</option>';
+                data.countries.forEach(country => {
+                    const option = document.createElement('option');
+                    option.value = country;
+                    option.textContent = country;
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading countries:', error);
+            }
+        }
+
+        async function loadStates() {
+            const country = document.getElementById('country-select').value;
+            const stateSelect = document.getElementById('state-select');
+            const citySelect = document.getElementById('city-select');
+            
+            currentCoords = null;
+            
+            if (!country) {
+                stateSelect.disabled = true;
+                citySelect.disabled = true;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/locations/states/${encodeURIComponent(country)}`);
+                const data = await response.json();
+                stateSelect.disabled = false;
+                stateSelect.innerHTML = '<option value="">-- Choose State --</option>';
+                data.states.forEach(state => {
+                    const option = document.createElement('option');
+                    option.value = state;
+                    option.textContent = state;
+                    stateSelect.appendChild(option);
+                });
+                citySelect.disabled = true;
+                citySelect.innerHTML = '<option value="">-- First choose state --</option>';
+            } catch (error) {
+                console.error('Error loading states:', error);
+            }
+        }
+
+        async function loadCities() {
+            const country = document.getElementById('country-select').value;
+            const state = document.getElementById('state-select').value;
+            const citySelect = document.getElementById('city-select');
+            
+            currentCoords = null;
+            
+            if (!country || !state) {
+                citySelect.disabled = true;
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/locations/cities/${encodeURIComponent(country)}/${encodeURIComponent(state)}`);
+                const data = await response.json();
+                citySelect.disabled = false;
+                citySelect.innerHTML = '<option value="">-- Choose City --</option>';
+                data.cities.forEach(city => {
+                    const option = document.createElement('option');
+                    option.value = JSON.stringify(city);
+                    option.textContent = city.name;
+                    citySelect.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading cities:', error);
+            }
+        }
+
+        async function loadPopularRegions() {
+            try {
+                const response = await fetch(`${API_BASE}/api/locations/popular`);
+                const data = await response.json();
+                const container = document.getElementById('region-buttons');
+                container.innerHTML = '';
+                data.regions.forEach(region => {
+                    const button = document.createElement('div');
+                    button.className = 'region-btn';
+                    button.textContent = region.name;
+                    button.onclick = () => selectPopularRegion(region, button);
+                    container.appendChild(button);
+                });
+            } catch (error) {
+                console.error('Error loading regions:', error);
+            }
+        }
+
+        function selectPopularRegion(region, button) {
+            document.querySelectorAll('.region-btn').forEach(btn => btn.classList.remove('active'));
+            button.classList.add('active');
+            
+            document.getElementById('country-select').value = '';
+            document.getElementById('state-select').innerHTML = '<option>-- Region Selected --</option>';
+            document.getElementById('state-select').disabled = true;
+            document.getElementById('city-select').innerHTML = '<option>-- Region Selected --</option>';
+            document.getElementById('city-select').disabled = true;
+            document.getElementById('location-name').value = region.name;
+            
+            currentCoords = { 
+                lat: region.lat, 
+                lon: region.lon, 
+                name: region.name, 
+                country: 'India', 
+                state: region.state 
+            };
+        }
+
+        function selectForecastDays(days) {
+            selectedDays = days;
+            document.querySelectorAll('.day-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+        }
+
+        async function getForecast() {
+            let lat, lon, locationName, country, state;
+            
+            if (currentCoords) {
+                ({ lat, lon, name: locationName, country, state } = currentCoords);
+            } else {
+                const citySelect = document.getElementById('city-select');
+                if (citySelect.value) {
+                    const city = JSON.parse(citySelect.value);
+                    lat = city.lat;
+                    lon = city.lon;
+                    locationName = document.getElementById('location-name').value || city.name;
+                    country = document.getElementById('country-select').value;
+                    state = document.getElementById('state-select').value;
+                } else {
+                    alert('⚠️ Please select a location first');
+                    return;
+                }
+            }
+            
+            if (!lat || !lon) {
+                alert('⚠️ Invalid location');
+                return;
+            }
+            
+            console.log(`🚀 Generating ${selectedDays}-day forecast for ${locationName}`);
+            
+            document.getElementById('empty-state').classList.add('hidden');
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('forecast-data').classList.add('hidden');
+            document.getElementById('get-forecast-btn').disabled = true;
+            document.getElementById('get-forecast-btn').textContent = '⏳ Generating Forecast...';
+            
+            document.getElementById('location-info').classList.remove('hidden');
+            document.getElementById('location-info').textContent = `📍 ${locationName}, ${state}, ${country} - ${selectedDays} Days Ahead`;
+            
+            try {
+                const response = await fetch(`${API_BASE}/api/forecast`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        latitude: lat,
+                        longitude: lon,
+                        location_name: locationName,
+                        country: country,
+                        state: state,
+                        forecast_days: selectedDays
+                    })
+                });
+
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(errorData.error || 'API request failed');
+                }
+                
+                const data = await response.json();
+                console.log('✅ Forecast received:', data);
+                
+                // Store forecast data for export
+                currentForecastData = data;
+                
+                displayForecast(data);
+                
+            } catch (error) {
+                console.error('❌ Error:', error);
+                document.getElementById('loading').classList.add('hidden');
+                document.getElementById('empty-state').classList.remove('hidden');
+                
+                let errorMessage = 'Error: ' + error.message;
+                if (error.message.includes('Model not loaded')) {
+                    errorMessage += '\n\n⚠️ Run train_model.py first!';
+                } else if (error.message.includes('Failed to fetch')) {
+                    errorMessage += '\n\n⚠️ Make sure Flask API is running: python app.py';
+                }
+                alert(errorMessage);
+            } finally {
+                document.getElementById('get-forecast-btn').disabled = false;
+                document.getElementById('get-forecast-btn').textContent = '🔮 Get Future Forecast';
+            }
+        }
+
+        function displayForecast(data) {
+            console.log('📊 Displaying forecast...');
+            
+            document.getElementById('loading').classList.add('hidden');
+            document.getElementById('forecast-data').classList.remove('hidden');
+
+            // Target date and probability
+            const probability = (data.forecast.monsoon_probability * 100).toFixed(1);
+            document.getElementById('target-date').textContent = `Target: ${data.forecast.target_date} (${data.forecast.days_ahead} days ahead)`;
+            document.getElementById('probability-value').textContent = probability + '%';
+            document.getElementById('confidence-level').textContent = data.forecast.confidence + ' CONFIDENCE';
+
+            // Style probability card
+            const probCard = document.getElementById('probability-card');
+            const alertLevel = data.advice.level.toLowerCase().replace(' ', '_');
+            
+            if (alertLevel.includes('high')) {
+                probCard.style.background = 'linear-gradient(135deg, #27ae60 0%, #2ecc71 100%)';
+            } else if (alertLevel.includes('medium')) {
+                probCard.style.background = 'linear-gradient(135deg, #f39c12 0%, #f1c40f 100%)';
+            } else {
+                probCard.style.background = 'linear-gradient(135deg, #e74c3c 0%, #c0392b 100%)';
+            }
+
+            // 7-Day forecast grid
+            const dailyForecastContainer = document.getElementById('daily-forecast');
+            dailyForecastContainer.innerHTML = '';
+            
+            if (data.daily_forecast && data.daily_forecast.length > 0) {
+                data.daily_forecast.forEach(day => {
+                    const card = document.createElement('div');
+                    card.className = 'forecast-day-card';
+                    
+                    // Color based on probability
+                    if (day.probability >= 70) {
+                        card.style.background = 'linear-gradient(135deg, #27ae60 0%, #2ecc71 100%)';
+                    } else if (day.probability >= 50) {
+                        card.style.background = 'linear-gradient(135deg, #f39c12 0%, #f1c40f 100%)';
+                    } else if (day.probability >= 30) {
+                        card.style.background = 'linear-gradient(135deg, #e67e22 0%, #d35400 100%)';
+                    } else {
+                        card.style.background = 'linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%)';
+                    }
+                    
+                    card.innerHTML = `
+                        <div class="day">${day.day}</div>
+                        <div style="font-size: 0.85em; opacity: 0.9; margin-bottom: 5px;">${day.date}</div>
+                        <div class="prob">${day.probability}%</div>
+                        <div class="status">${day.prediction}</div>
+                    `;
+                    dailyForecastContainer.appendChild(card);
+                });
+            }
+
+            // Seasonal context
+            document.getElementById('season-context').textContent = data.advice.season_context;
+
+            // Alert box
+            const alertBox = document.getElementById('alert-box');
+            alertBox.className = `alert-box alert-${alertLevel}`;
+            
+            let alertIcon = '⚠️';
+            if (alertLevel.includes('high')) alertIcon = '🚨';
+            else if (alertLevel.includes('medium')) alertIcon = '📢';
+            else if (alertLevel.includes('low')) alertIcon = '⚡';
+            
+            document.getElementById('alert-icon').textContent = alertIcon;
+            document.getElementById('alert-level').textContent = data.advice.level.toUpperCase() + ' ALERT';
+            document.getElementById('alert-message').textContent = data.advice.message;
+            document.getElementById('recommendation').textContent = data.advice.advice;
+            document.getElementById('timeline').textContent = data.advice.timeline;
+            document.getElementById('risk-level').textContent = data.advice.risk_level;
+
+            // Current weather
+            if (data.current_weather) {
+                document.getElementById('temperature').textContent = data.current_weather.temperature;
+                document.getElementById('humidity').textContent = data.current_weather.humidity;
+                document.getElementById('rainfall').textContent = data.current_weather.rainfall;
+                document.getElementById('wind-speed').textContent = data.current_weather.wind_speed;
+            }
+
+            // Crops
+            const cropList = document.getElementById('crop-list');
+            cropList.innerHTML = '';
+            data.advice.crops.forEach(crop => {
+                const tag = document.createElement('div');
+                tag.className = 'crop-tag';
+                tag.textContent = crop;
+                cropList.appendChild(tag);
+            });
+
+            // Actions
+            const actionsList = document.getElementById('actions-list');
+            actionsList.innerHTML = '';
+            data.advice.actions.forEach(action => {
+                const item = document.createElement('div');
+                item.className = 'action-item';
+                item.textContent = action;
+                actionsList.appendChild(item);
+            });
+
+            // Data quality
+            const dataQuality = document.getElementById('data-quality-info');
+            if (data.data_quality) {
+                dataQuality.innerHTML = `
+                    <p><strong>Analysis:</strong> ${data.data_quality.historical_records} historical records • 
+                    <strong>Source:</strong> ${data.data_quality.data_source} • 
+                    <strong>Model:</strong> ${data.data_quality.model} • 
+                    <strong>Last Data:</strong> ${data.data_quality.last_data_date}</p>
+                `;
+            }
+            
+            // Scroll to top of results
+            document.querySelector('.results-section').scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+            
+            console.log('✅ Forecast displayed successfully');
+        }
+
+        // EXPORT FUNCTIONS
+
+        async function downloadCSV() {
+            if (!currentForecastData) {
+                alert('⚠️ Please generate a forecast first');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/export/csv`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(currentForecastData)
+                });
+
+                if (!response.ok) throw new Error('Export failed');
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `monsoon_forecast_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+
+                alert('✅ CSV file downloaded successfully!');
+            } catch (error) {
+                console.error('Error downloading CSV:', error);
+                alert('❌ Error downloading CSV file');
+            }
+        }
+
+        async function downloadJSON() {
+            if (!currentForecastData) {
+                alert('⚠️ Please generate a forecast first');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/api/export/json`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(currentForecastData)
+                });
+
+                if (!response.ok) throw new Error('Export failed');
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `monsoon_forecast_${new Date().toISOString().split('T')[0]}.json`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+
+                alert('✅ JSON file downloaded successfully!');
+            } catch (error) {
+                console.error('Error downloading JSON:', error);
+                alert('❌ Error downloading JSON file');
+            }
+        }
+
+        async function downloadRawNASA() {
+            if (!currentForecastData) {
+                alert('⚠️ Please generate a forecast first');
+                return;
+            }
+
+            if (!confirm('📊 This will download 180 days of raw NASA POWER satellite data.\n\nFile size: ~50-100 KB\nData points: ~180 records\n\nContinue?')) {
+                return;
+            }
+
+            try {
+                const exportBtn = event.target;
+                exportBtn.disabled = true;
+                exportBtn.innerHTML = '<span>⏳</span> Downloading...';
+
+                const response = await fetch(`${API_BASE}/api/export/raw-nasa-data`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        latitude: currentForecastData.location.latitude,
+                        longitude: currentForecastData.location.longitude,
+                        location_name: currentForecastData.location.name
+                    })
+                });
+
+                if (!response.ok) throw new Error('Export failed');
+
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `NASA_RAW_DATA_${currentForecastData.location.name}_${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+
+                alert('✅ Raw NASA data downloaded successfully!\n\n📊 Contains 180 days of historical weather data\n🛰️ Source: NASA POWER Satellite API');
+                
+                exportBtn.disabled = false;
+                exportBtn.innerHTML = '<span>🛰️</span> Raw NASA Data (180 Days)';
+            } catch (error) {
+                console.error('Error downloading raw NASA data:', error);
+                alert('❌ Error downloading NASA data');
+                event.target.disabled = false;
+                event.target.innerHTML = '<span>🛰️</span> Raw NASA Data (180 Days)';
+            }
+        }
+
+        function printReport() {
+            if (!currentForecastData) {
+                alert('⚠️ Please generate a forecast first');
+                return;
+            }
+
+            // Hide export buttons and other UI elements before printing
+            const exportSection = document.querySelector('.export-section');
+            const originalDisplay = exportSection.style.display;
+            exportSection.style.display = 'none';
+
+            window.print();
+
+            // Restore export section
+            exportSection.style.display = originalDisplay;
+        }
+
+        function shareReport() {
+            if (!currentForecastData) {
+                alert('⚠️ Please generate a forecast first');
+                return;
+            }
+
+            const shareText = `🌧️ Monsoon Forecast for ${currentForecastData.location.name}
+
+📅 Date: ${currentForecastData.forecast.target_date}
+🎯 Probability: ${(currentForecastData.forecast.monsoon_probability * 100).toFixed(1)}%
+📊 Prediction: ${currentForecastData.forecast.prediction}
+✅ Confidence: ${currentForecastData.forecast.confidence}
+
+${currentForecastData.advice.message}
+
+Generated by AI-Driven Monsoon Forecasting System`;
+
+            // Copy to clipboard
+            navigator.clipboard.writeText(shareText).then(() => {
+                alert('✅ Forecast summary copied to clipboard!\n\nYou can now paste it in WhatsApp, Email, or SMS.');
+            }).catch(err => {
+                // Fallback for older browsers
+                const textArea = document.createElement('textarea');
+                textArea.value = shareText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                alert('✅ Forecast summary copied to clipboard!');
+            });
+        }
+
+        // Keyboard shortcut: Enter to forecast
+        document.addEventListener('keydown', function(event) {
+            if (event.key === 'Enter' && !document.getElementById('get-forecast-btn').disabled) {
+                getForecast();
+            }
+        });
+    </script>
+</body>
+</html>
