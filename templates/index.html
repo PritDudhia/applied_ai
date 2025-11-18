@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌧️ Indian Monsoon Forecast</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        .weather-card {
+            transition: all 0.3s ease;
+        }
+        .weather-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        .bg-gradient-custom {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50">
+    <!-- Header -->
+    <header class="bg-gradient-custom text-white shadow-lg">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="flex items-center mb-4 md:mb-0">
+                    <i class="fas fa-cloud-rain text-3xl mr-3"></i>
+                    <h1 class="text-2xl font-bold">Indian Monsoon Forecast</h1>
+                </div>
+                <div class="text-sm">
+                    <p>Helping farmers make informed decisions</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+        <!-- Search Section -->
+        <section class="mb-12 bg-white rounded-xl shadow-md p-6">
+            <h2 class="text-xl font-semibold mb-4 text-gray-800">Check Monsoon Forecast</h2>
+            <div class="flex flex-col md:flex-row gap-4">
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Latitude</label>
+                    <input type="number" id="latitude" step="0.000001" placeholder="e.g. 20.5937" 
+                           class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div class="flex-1">
+                    <label class="block text-sm font-medium text-gray-700 mb-1">Longitude</label>
+                    <input type="number" id="longitude" step="0.000001" placeholder="e.g. 78.9629"
+                           class="w-full px-4 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-blue-500 focus:border-transparent">
+                </div>
+                <div class="self-end">
+                    <button onclick="getForecast()" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-6 rounded-md transition duration-300 flex items-center">
+                        <i class="fas fa-search mr-2"></i> Get Forecast
+                    </button>
+                </div>
+            </div>
+            <div class="mt-4">
+                <p class="text-sm text-gray-500">Or select a major Indian city:</p>
+                <div class="flex flex-wrap gap-2 mt-2">
+                    <button onclick="setLocation(28.6139, 77.2090, 'New Delhi')" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm">New Delhi</button>
+                    <button onclick="setLocation(19.0760, 72.8777, 'Mumbai')" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm">Mumbai</button>
+                    <button onclick="setLocation(13.0827, 80.2707, 'Chennai')" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm">Chennai</button>
+                    <button onclick="setLocation(12.9716, 77.5946, 'Bengaluru')" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm">Bengaluru</button>
+                    <button onclick="setLocation(22.5726, 88.3639, 'Kolkata')" class="px-3 py-1 bg-gray-100 hover:bg-gray-200 rounded-full text-sm">Kolkata</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Results Section -->
+        <section id="results" class="hidden">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Weather Card -->
+                <div class="weather-card bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-800 flex items-center">
+                        <i class="fas fa-cloud-sun-rain text-blue-500 mr-2"></i>
+                        Current Weather
+                    </h3>
+                    <div id="current-weather" class="space-y-2">
+                        <p><i class="fas fa-thermometer-half text-red-500 mr-2"></i> <span id="temp">--</span>°C</p>
+                        <p><i class="fas fa-tint text-blue-400 mr-2"></i> <span id="humidity">--</span>% Humidity</p>
+                        <p><i class="fas fa-wind text-gray-400 mr-2"></i> <span id="wind">--</span> m/s</p>
+                        <p><i class="fas fa-cloud-rain text-indigo-400 mr-2"></i> <span id="rain">--</span> mm</p>
+                    </div>
+                </div>
+
+                <!-- Monsoon Prediction Card -->
+                <div class="weather-card bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-800 flex items-center">
+                        <i class="fas fa-umbrella-beach text-indigo-500 mr-2"></i>
+                        Monsoon Forecast
+                    </h3>
+                    <div id="monsoon-prediction" class="space-y-3">
+                        <div class="flex items-center">
+                            <div class="w-3 h-3 rounded-full bg-gray-300 mr-2" id="prediction-indicator"></div>
+                            <span id="prediction-text" class="font-medium">--</span>
+                        </div>
+                        <div class="bg-gray-100 p-3 rounded-lg">
+                            <p id="monsoon-message" class="text-sm">--</p>
+                            <div class="w-full bg-gray-200 rounded-full h-2.5 mt-2">
+                                <div id="confidence-bar" class="bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+                            </div>
+                            <p class="text-xs text-gray-500 mt-1">Confidence: <span id="confidence">--</span>%</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Farming Advice Card -->
+                <div class="weather-card bg-white rounded-xl shadow-md p-6">
+                    <h3 class="text-lg font-semibold mb-4 text-gray-800 flex items-center">
+                        <i class="fas fa-tractor text-green-500 mr-2"></i>
+                        Farming Advice
+                    </h3>
+                    <div id="farming-advice">
+                        <ul class="space-y-2" id="advice-list">
+                            <li class="flex items-start">
+                                <i class="fas fa-info-circle text-blue-500 mt-1 mr-2"></i>
+                                <span>Enter location to get farming advice</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Forecast -->
+            <div class="mt-8 bg-white rounded-xl shadow-md p-6">
+                <h3 class="text-lg font-semibold mb-4 text-gray-800">Detailed Forecast</h3>
+                <div class="overflow-x-auto">
+                    <table class="min-w-full divide-y divide-gray-200">
+                        <thead class="bg-gray-50">
+                            <tr>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Date</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Rainfall (mm)</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Temperature (°C)</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Humidity (%)</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Wind (m/s)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="forecast-table" class="bg-white divide-y divide-gray-200">
+                            <!-- Forecast data will be inserted here -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-12">
+        <div class="container mx-auto px-4">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="mb-4 md:mb-0">
+                    <h2 class="text-xl font-bold mb-2">Indian Monsoon Forecast</h2>
+                    <p class="text-gray-400 text-sm">Helping farmers make better decisions with AI-powered forecasts</p>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter text-xl"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook text-xl"></i></a>
+                    <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram text-xl"></i></a>
+                </div>
+            </div>
+            <div class="border-t border-gray-700 mt-6 pt-6 text-sm text-gray-400">
+                <p>© 2023 Indian Monsoon Forecast. All rights reserved.</p>
+                <p class="mt-2">Data provided by NASA POWER and other meteorological sources.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Set location from quick links
+        function setLocation(lat, lon, name) {
+            document.getElementById('latitude').value = lat;
+            document.getElementById('longitude').value = lon;
+            getForecast();
+        }
+
+        // Get forecast from API
+        async function getForecast() {
+            const lat = document.getElementById('latitude').value;
+            const lon = document.getElementById('longitude').value;
+            
+            if (!lat || !lon) {
+                alert('Please enter both latitude and longitude');
+                return;
+            }
+
+            // Show loading state
+            document.getElementById('results').classList.add('hidden');
+            const button = document.querySelector('button[onclick="getForecast()"]');
+            const originalText = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Loading...';
+
+            try {
+                // Call the API
+                const response = await fetch(`/api/forecast?lat=${lat}&lon=${lon}`);
+                const data = await response.json();
+
+                if (data.error) {
+                    throw new Error(data.error);
+                }
+
+                // Update UI with forecast data
+                updateForecastUI(data);
+                document.getElementById('results').classList.remove('hidden');
+                
+            } catch (error) {
+                alert('Error fetching forecast: ' + error.message);
+                console.error('Forecast error:', error);
+            } finally {
+                // Reset button state
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }
+        }
+
+        // Update UI with forecast data
+        function updateForecastUI(data) {
+            // Update current weather
+            document.getElementById('temp').textContent = data.features.temperature?.toFixed(1) || '--';
+            document.getElementById('humidity').textContent = data.features.humidity?.toFixed(0) || '--';
+            document.getElementById('wind').textContent = data.features.wind_speed?.toFixed(1) || '--';
+            document.getElementById('rain').textContent = data.features.rainfall?.toFixed(1) || '--';
+
+            // Update monsoon prediction
+            const predictionEl = document.getElementById('prediction-text');
+            const indicatorEl = document.getElementById('prediction-indicator');
+            const messageEl = document.getElementById('monsoon-message');
+            const confidenceEl = document.getElementById('confidence');
+            const confidenceBar = document.getElementById('confidence-bar');
+            
+            const confidence = Math.round(data.probability * 100);
+            confidenceEl.textContent = confidence;
+            confidenceBar.style.width = `${confidence}%`;
+
+            if (data.prediction === 1) {
+                if (data.probability > 0.7) {
+                    predictionEl.textContent = 'High Monsoon Activity';
+                    indicatorEl.className = 'w-3 h-3 rounded-full bg-red-500 mr-2';
+                    messageEl.textContent = 'High probability of monsoon conditions. Prepare for heavy rainfall.';
+                } else {
+                    predictionEl.textContent = 'Possible Monsoon';
+                    indicatorEl.className = 'w-3 h-3 rounded-full bg-yellow-500 mr-2';
+                    messageEl.textContent = 'Moderate chance of monsoon conditions. Stay updated with forecasts.';
+                }
+            } else {
+                predictionEl.textContent = 'No Monsoon Activity';
+                indicatorEl.className = 'w-3 h-3 rounded-full bg-green-500 mr-2';
+                messageEl.textContent = 'Monsoon conditions not expected. Normal farming activities can continue.';
+            }
+
+            // Update farming advice
+            const adviceList = document.getElementById('advice-list');
+            adviceList.innerHTML = '';
+            
+            if (data.advice?.actions) {
+                data.advice.actions.forEach(action => {
+                    const li = document.createElement('li');
+                    li.className = 'flex items-start';
+                    li.innerHTML = `
+                        <i class="fas fa-check-circle text-green-500 mt-1 mr-2"></i>
+                        <span>${action}</span>
+                    `;
+                    adviceList.appendChild(li);
+                });
+            }
+
+            // Generate forecast table (simplified)
+            const forecastTable = document.getElementById('forecast-table');
+            forecastTable.innerHTML = '';
+            
+            // Add sample forecast rows (in a real app, this would come from the API)
+            const forecastData = [
+                { date: 'Today', rainfall: data.features.rainfall?.toFixed(1) || '--', 
+                  temperature: data.features.temperature?.toFixed(1) || '--', 
+                  humidity: data.features.humidity?.toFixed(0) || '--', 
+                  wind: data.features.wind_speed?.toFixed(1) || '--' },
+                // Add more forecast days as needed
+            ];
+
+            forecastData.forEach(day => {
+                const row = document.createElement('tr');
+                row.className = 'hover:bg-gray-50';
+                row.innerHTML = `
+                    <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">${day.date}</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${day.rainfall} mm</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${day.temperature}°C</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${day.humidity}%</td>
+                    <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">${day.wind} m/s</td>
+                `;
+                forecastTable.appendChild(row);
+            });
+        }
+
+        // Initialize the page
+        document.addEventListener('DOMContentLoaded', () => {
+            // Set focus to latitude field
+            document.getElementById('latitude').focus();
+            
+            // Add keyboard event for Enter key
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('keypress', (e) => {
+                    if (e.key === 'Enter') {
+                        getForecast();
+                    }
+                });
+            });
+        });
+    </script>
+</body>
+</html>
