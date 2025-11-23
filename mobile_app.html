@@ -6,12 +6,47 @@
     <meta name="theme-color" content="#2196F3">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <!-- ADD THESE LINES -->
+    <!-- Icons & manifest are injected only when served over HTTP(S) to avoid file:// CORS issues -->
+    <link rel="manifest" href="/manifest.json">
     <link rel="icon" type="image/png" href="/app-icon.png">
     <link rel="apple-touch-icon" href="/app-icon.png">
-    <link rel="manifest" href="/manifest.json">
-    <!-- END NEW LINES -->
-    <title>🌧️ AI Monsoon Forecasting - Mobile</title>
+    <script>
+        (function() {
+            // Ensure manifest and icons are loaded
+            if (window.location.protocol !== 'file:') {
+                var head = document.getElementsByTagName('head')[0];
+
+                // Add favicon
+                var linkIcon = document.createElement('link');
+                linkIcon.rel = 'icon';
+                linkIcon.type = 'image/png';
+                linkIcon.href = '/app-icon.png';
+                linkIcon.id = 'favicon';
+                if (!document.getElementById('favicon')) {
+                    head.appendChild(linkIcon);
+                }
+
+                // Add apple touch icon
+                var appleIcon = document.createElement('link');
+                appleIcon.rel = 'apple-touch-icon';
+                appleIcon.href = '/app-icon.png';
+                appleIcon.id = 'apple-icon';
+                if (!document.getElementById('apple-icon')) {
+                    head.appendChild(appleIcon);
+                }
+
+                // Add manifest
+                var manifest = document.createElement('link');
+                manifest.rel = 'manifest';
+                manifest.href = '/manifest.json';
+                manifest.id = 'manifest';
+                if (!document.getElementById('manifest')) {
+                    head.appendChild(manifest);
+                }
+            }
+        })();
+    </script>
+    <title>🌧️ Canada Rainfall Forecasting - Mobile</title>
     <style>
         * {
             margin: 0;
@@ -20,104 +55,172 @@
             -webkit-tap-highlight-color: transparent;
         }
 
+        html {
+            font-size: 16px;
+        }
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             min-height: 100vh;
-            padding-bottom: 70px;
+            padding-bottom: 80px;
+            color: #333;
         }
 
         /* Header */
         .header {
             background: rgba(0,0,0,0.2);
             backdrop-filter: blur(10px);
-            padding: 15px;
+            padding: 1rem;
             color: white;
             position: sticky;
             top: 0;
             z-index: 100;
             box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .header-title {
+            flex: 1;
+            min-width: 200px;
         }
 
         .header h1 {
-            font-size: 1.3em;
+            font-size: clamp(1rem, 4vw, 1.5em);
             margin-bottom: 3px;
         }
 
         .header p {
-            font-size: 0.75em;
+            font-size: clamp(0.65rem, 2.5vw, 0.85em);
             opacity: 0.9;
+        }
+
+        .share-btn {
+            background: white;
+            color: #667eea;
+            border: none;
+            padding: clamp(0.5rem, 2vw, 0.75rem) clamp(0.75rem, 2vw, 1rem);
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: clamp(0.75rem, 2vw, 0.95em);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .share-btn:hover {
+            background: #f0f0f0;
+            transform: scale(1.05);
+        }
+
+        .share-btn:active {
+            transform: scale(0.98);
+        }
+
+        .share-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Install shortcut button */
+        .install-shortcut-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: clamp(0.5rem, 2vw, 0.75rem) clamp(0.75rem, 2vw, 1rem);
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: clamp(0.75rem, 2vw, 0.95em);
+            cursor: pointer;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .install-shortcut-btn:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+            transform: scale(1.05);
+        }
+
+        .install-shortcut-btn:active {
+            transform: scale(0.98);
         }
 
         /* Container */
         .container {
-            padding: 12px;
-            max-width: 600px;
+            padding: clamp(0.75rem, 3vw, 1.5rem);
+            max-width: 900px;
             margin: 0 auto;
         }
 
         /* Cards */
         .card {
             background: white;
-            border-radius: 15px;
-            padding: 15px;
-            margin-bottom: 12px;
+            border-radius: clamp(10px, 3vw, 15px);
+            padding: clamp(1rem, 3vw, 1.5rem);
+            margin-bottom: clamp(0.75rem, 2vw, 1.5rem);
             box-shadow: 0 4px 15px rgba(0,0,0,0.15);
         }
 
         .card h2 {
             color: #2c3e50;
-            font-size: 1.1em;
-            margin-bottom: 12px;
+            font-size: clamp(1rem, 4vw, 1.3em);
+            margin-bottom: clamp(0.75rem, 2vw, 1.25rem);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: 0.5rem;
+            flex-wrap: wrap;
         }
 
         /* Location Selection */
         .select-group {
-            margin-bottom: 12px;
+            margin-bottom: clamp(0.75rem, 2vw, 1.25rem);
         }
 
         .select-group label {
             display: block;
-            font-size: 0.9em;
+            font-size: clamp(0.85rem, 2vw, 1em);
             font-weight: 600;
             color: #2c3e50;
-            margin-bottom: 6px;
+            margin-bottom: 0.5rem;
         }
 
         .select-group select {
             width: 100%;
-            padding: 12px;
+            padding: clamp(0.75rem, 2vw, 1rem);
             border: 2px solid #e0e0e0;
             border-radius: 10px;
-            font-size: 15px;
+            font-size: clamp(14px, 3vw, 16px);
             background: white;
+            cursor: pointer;
         }
 
         .select-group select:focus {
             outline: none;
             border-color: #2196F3;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
         }
 
         /* Popular Regions */
         .region-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-            margin-top: 12px;
-            max-height: 250px;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: clamp(0.5rem, 2vw, 0.75rem);
+            margin-top: 1rem;
+            max-height: 300px;
             overflow-y: auto;
         }
 
         .region-btn {
-            padding: 10px;
+            padding: clamp(0.75rem, 2vw, 1rem);
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
             border-radius: 10px;
-            font-size: 12px;
+            font-size: clamp(11px, 2vw, 14px);
             font-weight: 600;
             cursor: pointer;
             transition: all 0.2s;
@@ -127,26 +230,31 @@
             transform: scale(0.95);
         }
 
+        .region-btn:hover {
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
+        }
+
         .region-btn.active {
             background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.4);
         }
 
         /* Days Selector */
         .days-selector {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
-            margin: 12px 0;
+            grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+            gap: clamp(0.5rem, 2vw, 0.75rem);
+            margin: clamp(0.75rem, 2vw, 1rem) 0;
         }
 
         .day-chip {
-            padding: 10px;
+            padding: clamp(0.65rem, 2vw, 0.9rem);
             background: #f5f5f5;
             border: 2px solid #e0e0e0;
             border-radius: 8px;
             text-align: center;
             font-weight: 600;
-            font-size: 13px;
+            font-size: clamp(12px, 2vw, 14px);
             cursor: pointer;
             transition: all 0.2s;
         }
@@ -157,22 +265,31 @@
             border-color: #2196F3;
         }
 
+        .day-chip:hover {
+            border-color: #2196F3;
+        }
+
         /* Forecast Button */
         .forecast-btn {
             width: 100%;
-            padding: 15px;
+            padding: clamp(1rem, 3vw, 1.25rem);
             background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
             color: white;
             border: none;
             border-radius: 12px;
-            font-size: 16px;
+            font-size: clamp(14px, 3vw, 18px);
             font-weight: bold;
             cursor: pointer;
             box-shadow: 0 4px 15px rgba(39, 174, 96, 0.3);
+            transition: all 0.2s;
         }
 
         .forecast-btn:active {
             transform: scale(0.98);
+        }
+
+        .forecast-btn:hover {
+            box-shadow: 0 6px 20px rgba(39, 174, 96, 0.4);
         }
 
         .forecast-btn:disabled {
@@ -183,17 +300,17 @@
         /* Loading */
         .loading {
             text-align: center;
-            padding: 30px 15px;
+            padding: clamp(1.5rem, 4vw, 2.5rem) clamp(0.75rem, 3vw, 1.5rem);
         }
 
         .spinner {
-            width: 40px;
-            height: 40px;
+            width: clamp(30px, 8vw, 50px);
+            height: clamp(30px, 8vw, 50px);
             border: 4px solid #f3f3f3;
             border-top: 4px solid #2196F3;
             border-radius: 50%;
             animation: spin 1s linear infinite;
-            margin: 0 auto 15px;
+            margin: 0 auto clamp(0.75rem, 2vw, 1.5rem);
         }
 
         @keyframes spin {
@@ -206,91 +323,91 @@
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             text-align: center;
-            padding: 25px 15px;
+            padding: clamp(1.5rem, 4vw, 2rem) clamp(0.75rem, 3vw, 1.5rem);
             border-radius: 15px;
-            margin: 15px 0;
+            margin: clamp(1rem, 2vw, 1.5rem) 0;
         }
 
         .prob-value {
-            font-size: 3.5em;
+            font-size: clamp(2.5em, 12vw, 4em);
             font-weight: bold;
-            margin: 10px 0;
+            margin: clamp(0.5rem, 2vw, 0.75rem) 0;
         }
 
         .prob-label {
-            font-size: 1em;
+            font-size: clamp(0.85em, 2vw, 1.1em);
             opacity: 0.95;
         }
 
         /* Daily Forecast */
         .daily-cards {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-            margin: 12px 0;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: clamp(0.5rem, 2vw, 0.75rem);
+            margin: clamp(0.75rem, 2vw, 1rem) 0;
         }
 
         .day-card {
             background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
             color: white;
-            padding: 12px;
+            padding: clamp(0.8rem, 2vw, 1rem);
             border-radius: 10px;
             text-align: center;
         }
 
         .day-card .day {
             font-weight: bold;
-            font-size: 0.9em;
+            font-size: clamp(0.8em, 2vw, 0.95em);
             margin-bottom: 4px;
         }
 
         .day-card .prob {
-            font-size: 1.8em;
+            font-size: clamp(1.4em, 5vw, 1.8em);
             font-weight: bold;
             margin: 6px 0;
         }
 
         .day-card .status {
-            font-size: 0.8em;
+            font-size: clamp(0.7em, 2vw, 0.85em);
         }
 
         /* Weather Grid */
         .weather-grid {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 10px;
-            margin: 12px 0;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: clamp(0.75rem, 2vw, 1rem);
+            margin: clamp(0.75rem, 2vw, 1rem) 0;
         }
 
         .weather-item {
             background: linear-gradient(135deg, #f5f5f5 0%, #e0e0e0 100%);
-            padding: 12px;
+            padding: clamp(0.75rem, 2vw, 1rem);
             border-radius: 10px;
             text-align: center;
         }
 
         .weather-item .icon {
-            font-size: 1.8em;
-            margin-bottom: 6px;
+            font-size: clamp(1.5em, 5vw, 2em);
+            margin-bottom: clamp(0.4rem, 1vw, 0.6rem);
         }
 
         .weather-item .value {
-            font-size: 1.2em;
+            font-size: clamp(1em, 3vw, 1.25em);
             font-weight: bold;
             color: #2c3e50;
             margin: 4px 0;
         }
 
         .weather-item .label {
-            font-size: 0.8em;
+            font-size: clamp(0.75em, 2vw, 0.9em);
             color: #666;
         }
 
         /* Alert Box */
         .alert-box {
-            padding: 15px;
+            padding: clamp(1rem, 3vw, 1.5rem);
             border-radius: 12px;
-            margin: 15px 0;
+            margin: clamp(1rem, 2vw, 1.5rem) 0;
             border-left: 4px solid;
         }
 
@@ -315,14 +432,14 @@
         }
 
         .alert-title {
-            font-size: 1.1em;
+            font-size: clamp(1em, 3vw, 1.2em);
             font-weight: bold;
             color: #2c3e50;
-            margin-bottom: 8px;
+            margin-bottom: 0.5rem;
         }
 
         .alert-text {
-            font-size: 0.9em;
+            font-size: clamp(0.85em, 2vw, 0.95em);
             color: #2c3e50;
             margin: 6px 0;
         }
@@ -331,99 +448,109 @@
         .crop-tags {
             display: flex;
             flex-wrap: wrap;
-            gap: 6px;
-            margin: 12px 0;
+            gap: clamp(0.4rem, 1vw, 0.6rem);
+            margin: clamp(0.75rem, 2vw, 1rem) 0;
         }
 
         .crop-tag {
             background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
             color: white;
-            padding: 6px 12px;
+            padding: clamp(0.4rem, 1vw, 0.6rem) clamp(0.75rem, 2vw, 1rem);
             border-radius: 15px;
-            font-size: 12px;
+            font-size: clamp(11px, 2vw, 13px);
             font-weight: 600;
         }
 
         /* Actions */
         .action-list {
-            margin: 12px 0;
+            margin: clamp(0.75rem, 2vw, 1rem) 0;
         }
 
         .action-item {
-            padding: 10px;
+            padding: clamp(0.75rem, 2vw, 1rem);
             background: #f8f9fa;
             border-radius: 8px;
-            margin-bottom: 6px;
-            font-size: 0.85em;
+            margin-bottom: clamp(0.4rem, 1vw, 0.6rem);
+            font-size: clamp(0.8em, 2vw, 0.95em);
             display: flex;
             align-items: flex-start;
-            gap: 8px;
+            gap: 0.5rem;
         }
 
         .action-item::before {
             content: '✓';
             background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
             color: white;
-            width: 18px;
-            height: 18px;
+            width: clamp(16px, 4vw, 20px);
+            height: clamp(16px, 4vw, 20px);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
             font-weight: bold;
             flex-shrink: 0;
-            font-size: 11px;
+            font-size: clamp(10px, 2vw, 12px);
         }
 
         /* Export Buttons */
         .export-section {
             background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
-            padding: 15px;
+            padding: clamp(1rem, 3vw, 1.5rem);
             border-radius: 12px;
-            margin: 15px 0;
+            margin: clamp(1rem, 2vw, 1.5rem) 0;
         }
 
         .export-section h3 {
             color: white;
-            font-size: 1em;
-            margin-bottom: 10px;
+            font-size: clamp(0.95em, 3vw, 1.15em);
+            margin-bottom: clamp(0.75rem, 2vw, 1rem);
         }
 
         .export-btns {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: clamp(0.5rem, 2vw, 0.75rem);
         }
 
         .export-btn {
-            padding: 10px;
+            padding: clamp(0.75rem, 2vw, 1rem);
             background: white;
             color: #27ae60;
             border: none;
             border-radius: 8px;
-            font-size: 12px;
+            font-size: clamp(11px, 2vw, 13px);
             font-weight: bold;
             cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .export-btn:hover {
+            box-shadow: 0 4px 12px rgba(39, 174, 96, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .export-btn:active {
+            transform: translateY(0);
         }
 
         /* Season Context */
         .season-context {
             background: linear-gradient(135deg, #2c3e50 0%, #34495e 100%);
             color: white;
-            padding: 12px;
+            padding: clamp(0.75rem, 2vw, 1rem);
             border-radius: 10px;
-            margin: 12px 0;
-            font-size: 0.9em;
+            margin: clamp(0.75rem, 2vw, 1rem) 0;
+            font-size: clamp(0.85em, 2vw, 0.95em);
             text-align: center;
         }
 
         /* Data Quality */
         .data-quality {
             background: #f8f9fa;
-            padding: 10px;
+            padding: clamp(0.75rem, 2vw, 1rem);
             border-radius: 8px;
-            margin-top: 15px;
-            font-size: 0.8em;
+            margin-top: clamp(1rem, 2vw, 1.5rem);
+            font-size: clamp(0.75em, 2vw, 0.85em);
             color: #666;
             text-align: center;
         }
@@ -436,7 +563,7 @@
             right: 0;
             background: white;
             box-shadow: 0 -4px 20px rgba(0,0,0,0.15);
-            padding: 8px 0;
+            padding: clamp(0.5rem, 1.5vw, 0.75rem) 0;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             z-index: 100;
@@ -444,9 +571,14 @@
 
         .nav-item {
             text-align: center;
-            padding: 6px;
+            padding: clamp(0.4rem, 1.5vw, 0.6rem);
             cursor: pointer;
             color: #666;
+            transition: all 0.2s;
+        }
+
+        .nav-item:active {
+            background: rgba(33, 150, 243, 0.05);
         }
 
         .nav-item.active {
@@ -454,12 +586,12 @@
         }
 
         .nav-item .icon {
-            font-size: 1.5em;
+            font-size: clamp(1.3em, 5vw, 1.8em);
             margin-bottom: 2px;
         }
 
         .nav-item .label {
-            font-size: 0.65em;
+            font-size: clamp(0.6em, 2vw, 0.75em);
             font-weight: 600;
         }
 
@@ -471,34 +603,371 @@
         /* Empty State */
         .empty-state {
             text-align: center;
-            padding: 40px 20px;
+            padding: clamp(2rem, 6vw, 3rem) clamp(1rem, 3vw, 1.5rem);
             color: #666;
         }
 
         .empty-state .icon {
-            font-size: 3.5em;
+            font-size: clamp(2.5em, 12vw, 4em);
             opacity: 0.3;
-            margin-bottom: 12px;
+            margin-bottom: clamp(0.75rem, 2vw, 1rem);
         }
 
         /* Location Info Badge */
         .location-info {
             background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
             color: white;
-            padding: 12px;
+            padding: clamp(0.75rem, 2vw, 1rem);
             border-radius: 10px;
-            margin-bottom: 15px;
+            margin-bottom: clamp(1rem, 2vw, 1.5rem);
             text-align: center;
             font-weight: 600;
-            font-size: 0.9em;
+            font-size: clamp(0.85em, 2vw, 0.95em);
+        }
+
+        /* Responsive Media Queries */
+        @media (min-width: 481px) {
+            body {
+                padding-bottom: 60px;
+            }
+
+            .header {
+                padding: 1.25rem;
+            }
+
+            .container {
+                padding: clamp(1rem, 3vw, 2rem);
+                max-width: 1000px;
+            }
+
+            .card {
+                padding: clamp(1.25rem, 3vw, 2rem);
+                margin-bottom: clamp(1rem, 2vw, 1.75rem);
+            }
+
+            .region-grid {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+                max-height: 350px;
+            }
+
+            .days-selector {
+                grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+            }
+
+            .daily-cards {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+
+            .weather-grid {
+                grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            }
+
+            .export-btns {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        @media (min-width: 768px) {
+            html {
+                font-size: 17px;
+            }
+
+            body {
+                padding-bottom: 40px;
+            }
+
+            .header {
+                padding: 1.5rem;
+            }
+
+            .container {
+                max-width: 1200px;
+            }
+
+            .card {
+                padding: 2rem;
+            }
+
+            .region-grid {
+                grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            }
+
+            .days-selector {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .daily-cards {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .weather-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .export-btns {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .export-section h3 {
+                font-size: 1.1em;
+            }
+
+            .prob-value {
+                font-size: 4.5em;
+            }
+
+            .bottom-nav {
+                padding: 0.75rem 0;
+            }
+        }
+
+        @media (min-width: 1024px) {
+            html {
+                font-size: 18px;
+            }
+
+            .header {
+                padding: 1.75rem;
+            }
+
+            .header h1 {
+                font-size: 1.75em;
+            }
+
+            .container {
+                max-width: 1400px;
+            }
+
+            .daily-cards {
+                grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+            }
+
+            .weather-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+
+            .prob-value {
+                font-size: 5em;
+            }
+        }
+
+        @media (min-width: 1440px) {
+            .container {
+                max-width: 1600px;
+            }
+
+            .region-grid {
+                grid-template-columns: repeat(5, 1fr);
+            }
+
+            .daily-cards {
+                grid-template-columns: repeat(7, 1fr);
+            }
+        }
+
+        /* Touch-friendly adjustments for smaller screens */
+        @media (max-width: 480px) {
+            .day-chip {
+                min-height: 40px;
+            }
+
+            .forecast-btn {
+                min-height: 48px;
+            }
+
+            .region-btn {
+                min-height: 44px;
+            }
+        }
+
+        /* Landscape orientation adjustments */
+        @media (orientation: landscape) and (max-height: 500px) {
+            body {
+                padding-bottom: 60px;
+            }
+
+            .header {
+                padding: 0.75rem;
+            }
+
+            .card {
+                margin-bottom: 0.5rem;
+                padding: 0.75rem;
+            }
+
+            .probability-card {
+                padding: 1rem 0.75rem;
+            }
+
+            .prob-value {
+                font-size: clamp(2em, 8vw, 3em);
+            }
+
+            .bottom-nav {
+                padding: 0.25rem 0;
+            }
+        }
+
+        /* Dark mode support (optional) */
+        @media (prefers-color-scheme: dark) {
+            body {
+                background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            }
+
+            .card {
+                background: #2d2d44;
+                color: #e0e0e0;
+            }
+
+            .card h2 {
+                color: #e0e0e0;
+            }
+
+            .select-group label {
+                color: #e0e0e0;
+            }
+
+            .select-group select {
+                background: #3d3d54;
+                color: #e0e0e0;
+                border-color: #555;
+            }
+
+            .weather-item {
+                background: #3d3d54;
+            }
+
+            .weather-item .value {
+                color: #e0e0e0;
+            }
+
+            .action-item {
+                background: #3d3d54;
+            }
+
+            .season-context {
+                background: linear-gradient(135deg, #3d3d54 0%, #4d4d6d 100%);
+            }
+
+            .data-quality {
+                background: #3d3d54;
+                color: #b0b0b0;
+            }
+
+            .bottom-nav {
+                background: #2d2d44;
+            }
+
+            .nav-item {
+                color: #999;
+            }
+
+            .nav-item.active {
+                color: #66b3ff;
+            }
+
+            .empty-state {
+                color: #999;
+            }
+        }
+
+        /* Manual install button - Fallback when PWA prompt not available */
+        .manual-install-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: clamp(0.75rem, 2vw, 1rem);
+            border-radius: 10px;
+            font-size: clamp(13px, 2vw, 15px);
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+            margin: clamp(0.5rem, 2vw, 1rem) 0;
+            width: 100%;
+            text-align: center;
+        }
+
+        .manual-install-btn:hover {
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .manual-install-btn:active {
+            transform: translateY(0);
+        }
+
+        .manual-install-btn.hidden {
+            display: none;
+        }
+
+        /* Install instructions card */
+        .install-instructions {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            border: 2px solid #ffc107;
+            border-radius: 10px;
+            padding: clamp(0.75rem, 2vw, 1rem);
+            margin: clamp(0.5rem, 2vw, 1rem) 0;
+            font-size: clamp(12px, 2vw, 14px);
+            color: #333;
+        }
+
+        .install-instructions h4 {
+            color: #ff9800;
+            margin-bottom: 0.5rem;
+            font-size: 0.95em;
+        }
+
+        .install-instructions ol {
+            margin-left: 1.2rem;
+            line-height: 1.6;
+        }
+
+        .install-instructions li {
+            margin-bottom: 0.4rem;
+        }
+
+        /* Print styles */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            .header,
+            .bottom-nav,
+            .share-btn,
+            .forecast-btn {
+                display: none;
+            }
+
+            .container {
+                padding: 0;
+            }
+
+            .card {
+                page-break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ddd;
+            }
         }
     </style>
 </head>
 <body>
     <!-- Header -->
     <div class="header">
-        <h1>🌧️ AI Monsoon Forecasting</h1>
-        <p>Smart Farming Weather Assistant for India</p>
+        <div class="header-title">
+            <h1>🌧️ Canada Rainfall Forecasting</h1>
+            <p>Smart Farming Weather Assistant for Canada</p>
+        </div>
+        <div style="display: flex; gap: 0.5rem; align-items: center;">
+            <button class="install-shortcut-btn" id="install-shortcut-btn" onclick="installAsShortcut()">
+                📲 Add to Home
+            </button>
+            <button class="share-btn" id="share-btn" onclick="shareReport()" disabled>
+                📤 Share
+            </button>
+        </div>
     </div>
 
     <!-- Main Container -->
@@ -547,10 +1016,6 @@
             <button class="forecast-btn" id="forecast-btn" onclick="getForecast()">
                 🔮 Get AI Forecast
             </button>
-            <!-- Add this button for testing -->
-<button class="btn" onclick="testNotifications()" style="background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); margin-top: 10px;">
-    🔔 Test Notifications
-</button>
         </div>
 
         <!-- Loading State -->
@@ -574,6 +1039,7 @@
         <!-- Results Section -->
         <div id="results" class="hidden">
             <!-- Location Info -->
+            <div id="model-note" style="display:none;background:#fff3cd;border-left:4px solid #ffeeba;padding:10px;border-radius:8px;margin-bottom:12px;color:#856404;"></div>
             <div class="location-info" id="location-info"></div>
 
             <!-- Export Section -->
@@ -588,7 +1054,7 @@
             <!-- Probability Card -->
             <div class="card">
                 <div class="probability-card" id="prob-card">
-                    <div class="prob-label">Monsoon Probability</div>
+                    <div class="prob-label">Rain Probability</div>
                     <div class="prob-value" id="prob-value">--</div>
                     <div class="prob-label" id="target-date">--</div>
                     <div class="prob-label" id="confidence" style="margin-top: 8px;">--</div>
@@ -698,7 +1164,9 @@ function startVoiceInput() {
         searchLocation(location);
     };
 }
-        const API_BASE = 'http://192.168.2.16:5000';
+        // Use same origin as the served page so API calls go to the Flask server.
+        // If the page was opened via file:// (development), fall back to localhost Flask server.
+        const API_BASE = (window.location.protocol === 'file:') ? 'http://127.0.0.1:5000' : window.location.origin;
         let currentCoords = null;
         let selectedDays = 3;
         let currentForecastData = null;
@@ -786,6 +1254,12 @@ function scheduleDailyCheck() {
                     option.textContent = country;
                     select.appendChild(option);
                 });
+                // Default to Canada to match app focus
+                if (data.countries.includes('Canada')) {
+                    select.value = 'Canada';
+                    // Populate states for the default country immediately
+                    loadStates();
+                }
             } catch (error) {
                 console.error('Error loading countries:', error);
             }
@@ -844,8 +1318,22 @@ function scheduleDailyCheck() {
                 citySelect.innerHTML = '<option value="">-- Choose City --</option>';
                 data.cities.forEach(city => {
                     const option = document.createElement('option');
-                    option.value = JSON.stringify(city);
-                    option.textContent = city.name;
+
+                    // Support both simple string lists (e.g. ["Toronto"]) and
+                    // object lists (e.g. [{name:'Toronto', lat:..., lon:...}])
+                    if (typeof city === 'string') {
+                        const cityObj = { name: city, lat: null, lon: null };
+                        option.value = JSON.stringify(cityObj);
+                        option.textContent = city;
+                    } else if (city && typeof city === 'object') {
+                        option.value = JSON.stringify(city);
+                        option.textContent = city.name || city.label || city.city || JSON.stringify(city);
+                    } else {
+                        const cityObj = { name: String(city), lat: null, lon: null };
+                        option.value = JSON.stringify(cityObj);
+                        option.textContent = String(city);
+                    }
+
                     citySelect.appendChild(option);
                 });
             } catch (error) {
@@ -1029,6 +1517,19 @@ async function loadPopularRegions() {
             document.getElementById('loading').classList.add('hidden');
             document.getElementById('results').classList.remove('hidden');
 
+            // Enable share button
+            document.getElementById('share-btn').disabled = false;
+
+            // Show model suitability note if present (support top-level or nested placement)
+            const modelNoteEl = document.getElementById('model-note');
+            const noteText = (data && data.model_note) || (data && data.data_quality && data.data_quality.model_note);
+            if (noteText) {
+                modelNoteEl.textContent = noteText;
+                modelNoteEl.style.display = 'block';
+            } else {
+                modelNoteEl.style.display = 'none';
+            }
+
             // Location info
             document.getElementById('location-info').textContent = 
                 `📍 ${data.location.name}, ${data.advice.season} - ${selectedDays} Days Ahead`;
@@ -1206,6 +1707,243 @@ async function loadPopularRegions() {
             }
         }
 
+        // Share Report as Formatted Image
+        async function shareReport() {
+            if (!currentForecastData) {
+                alert('⚠️ Please generate a forecast first');
+                return;
+            }
+
+            try {
+                const shareBtn = document.getElementById('share-btn');
+                shareBtn.disabled = true;
+                shareBtn.textContent = '⏳ Creating Report...';
+
+                // Create formatted report canvas
+                const canvas = createFormattedReport(currentForecastData);
+
+                // Convert to blob and share
+                canvas.toBlob(async function(blob) {
+                    try {
+                        // Check if Web Share API is available
+                        if (navigator.share && navigator.canShare) {
+                            const file = new File([blob], 'forecast_report.png', { type: 'image/png' });
+                            
+                            if (navigator.canShare({ files: [file] })) {
+                                await navigator.share({
+                                    title: 'Canada Rainfall Forecast Report',
+                                    text: `Forecast for ${currentForecastData.location.name}`,
+                                    files: [file]
+                                });
+                                alert('✅ Report shared successfully!');
+                            } else {
+                                downloadReportImage(canvas);
+                            }
+                        } else {
+                            downloadReportImage(canvas);
+                        }
+                    } catch (error) {
+                        console.error('Share error:', error);
+                        downloadReportImage(canvas);
+                    } finally {
+                        shareBtn.disabled = false;
+                        shareBtn.textContent = '📤 Share';
+                    }
+                }, 'image/png', 0.95);
+
+            } catch (error) {
+                console.error('Error:', error);
+                alert('❌ Error creating report');
+                document.getElementById('share-btn').disabled = false;
+                document.getElementById('share-btn').textContent = '📤 Share';
+            }
+        }
+
+        // Create formatted report
+        function createFormattedReport(data) {
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            
+            // Set canvas size (A4 ratio: 210x297mm = 794x1123px at 96dpi)
+            canvas.width = 800;
+            canvas.height = 1400;
+
+            // Colors
+            const bgColor = '#ffffff';
+            const headerColor = '#2c3e50';
+            const accentColor = '#667eea';
+            const textColor = '#333333';
+            const lightGray = '#f8f9fa';
+
+            ctx.fillStyle = bgColor;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            let y = 0;
+
+            // Header with app title
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(0, 0, canvas.width, 100);
+            
+            ctx.font = 'bold 32px Arial, sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'left';
+            ctx.fillText('🌧️ Canada Rainfall Forecast', 30, 45);
+            
+            ctx.font = '14px Arial, sans-serif';
+            ctx.fillText('Smart Farming Weather Assistant', 30, 70);
+            
+            y = 120;
+
+            // Location Info Box
+            ctx.fillStyle = lightGray;
+            ctx.fillRect(20, y, canvas.width - 40, 80);
+            
+            ctx.font = 'bold 16px Arial, sans-serif';
+            ctx.fillStyle = headerColor;
+            ctx.textAlign = 'left';
+            ctx.fillText(`📍 Location: ${data.location.name}`, 40, y + 25);
+            
+            ctx.font = '14px Arial, sans-serif';
+            ctx.fillText(`Latitude: ${data.location.latitude.toFixed(4)}°  |  Longitude: ${data.location.longitude.toFixed(4)}°`, 40, y + 50);
+            ctx.fillText(`Date: ${new Date().toLocaleDateString()}`, 40, y + 75);
+            
+            y += 100;
+
+            // Forecast Result Box
+            ctx.fillStyle = accentColor;
+            ctx.fillRect(20, y, canvas.width - 40, 120);
+            
+            ctx.font = 'bold 24px Arial, sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.fillText('RAINFALL FORECAST RESULT', canvas.width / 2, y + 35);
+            
+            ctx.font = 'bold 48px Arial, sans-serif';
+            const probability = (data.forecast.rain_probability * 100).toFixed(1);
+            ctx.fillText(probability + '%', canvas.width / 2, y + 85);
+            
+            ctx.font = '16px Arial, sans-serif';
+            ctx.fillText(`Target: ${data.forecast.target_date} | Confidence: ${data.forecast.confidence}`, canvas.width / 2, y + 110);
+            
+            y += 140;
+
+            // Current Weather
+            ctx.font = 'bold 18px Arial, sans-serif';
+            ctx.fillStyle = headerColor;
+            ctx.textAlign = 'left';
+            ctx.fillText('🌤️ Current Weather Conditions', 30, y + 20);
+            
+            ctx.fillStyle = lightGray;
+            ctx.fillRect(20, y + 30, canvas.width - 40, 100);
+            
+            ctx.font = '14px Arial, sans-serif';
+            ctx.fillStyle = textColor;
+            const weatherY = y + 55;
+            ctx.fillText(`🌡️ Temperature: ${data.current_weather.temperature}`, 40, weatherY);
+            ctx.fillText(`💧 Humidity: ${data.current_weather.humidity}`, 40, weatherY + 25);
+            ctx.fillText(`🌧️ Rainfall: ${data.current_weather.rainfall}`, 40, weatherY + 50);
+            ctx.fillText(`💨 Wind Speed: ${data.current_weather.wind_speed}`, 40, weatherY + 75);
+            
+            y += 150;
+
+            // Alert & Recommendation
+            ctx.font = 'bold 18px Arial, sans-serif';
+            ctx.fillStyle = headerColor;
+            ctx.fillText('⚠️ Recommendation', 30, y + 20);
+            
+            ctx.fillStyle = '#fff3cd';
+            ctx.fillRect(20, y + 30, canvas.width - 40, 110);
+            
+            ctx.font = 'bold 16px Arial, sans-serif';
+            ctx.fillStyle = '#856404';
+            ctx.fillText(`Alert Level: ${data.advice.level}`, 40, y + 55);
+            
+            ctx.font = '13px Arial, sans-serif';
+            ctx.fillStyle = '#333';
+            wrapText(ctx, `${data.advice.message}`, 40, y + 80, canvas.width - 80, 16);
+            
+            y += 160;
+
+            // Recommended Crops
+            ctx.font = 'bold 18px Arial, sans-serif';
+            ctx.fillStyle = headerColor;
+            ctx.fillText('🌾 Recommended Crops', 30, y + 20);
+            
+            ctx.fillStyle = lightGray;
+            ctx.fillRect(20, y + 30, canvas.width - 40, 80);
+            
+            ctx.font = '13px Arial, sans-serif';
+            ctx.fillStyle = textColor;
+            const cropsText = data.advice.crops.join(' • ');
+            wrapText(ctx, cropsText, 40, y + 55, canvas.width - 80, 14);
+            
+            y += 130;
+
+            // Farming Actions (first 3)
+            ctx.font = 'bold 18px Arial, sans-serif';
+            ctx.fillStyle = headerColor;
+            ctx.fillText('✅ Key Actions', 30, y + 20);
+            
+            ctx.fillStyle = lightGray;
+            ctx.fillRect(20, y + 30, canvas.width - 40, 90);
+            
+            ctx.font = '12px Arial, sans-serif';
+            ctx.fillStyle = textColor;
+            let actionY = y + 50;
+            for (let i = 0; i < Math.min(3, data.advice.actions.length); i++) {
+                const action = data.advice.actions[i].substring(0, 60);
+                ctx.fillText(`• ${action}`, 40, actionY);
+                actionY += 18;
+            }
+            
+            y += 130;
+
+            // Footer
+            ctx.fillStyle = headerColor;
+            ctx.fillRect(0, canvas.height - 60, canvas.width, 60);
+            
+            ctx.font = '12px Arial, sans-serif';
+            ctx.fillStyle = '#ffffff';
+            ctx.textAlign = 'center';
+            ctx.fillText('Canada Rainfall Forecasting System | Powered by AI', canvas.width / 2, canvas.height - 35);
+            ctx.fillText(`Generated: ${new Date().toLocaleString()}`, canvas.width / 2, canvas.height - 15);
+
+            return canvas;
+        }
+
+        // Wrap text helper
+        function wrapText(ctx, text, x, y, maxWidth, lineHeight) {
+            const words = text.split(' ');
+            let line = '';
+
+            for (let i = 0; i < words.length; i++) {
+                const testLine = line + words[i] + ' ';
+                const metrics = ctx.measureText(testLine);
+                const testWidth = metrics.width;
+
+                if (testWidth > maxWidth && i > 0) {
+                    ctx.fillText(line, x, y);
+                    line = words[i] + ' ';
+                    y += lineHeight;
+                } else {
+                    line = testLine;
+                }
+            }
+            ctx.fillText(line, x, y);
+        }
+
+        // Download report image
+        function downloadReportImage(canvas) {
+            const url = canvas.toDataURL('image/png');
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `forecast_report_${currentForecastData.location.name}_${new Date().toISOString().split('T')[0]}.png`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            alert('✅ Report downloaded as image!');
+        }
+
         // Navigation functions
         function scrollToTop() {
             window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1305,6 +2043,413 @@ window.addEventListener('load', function() {
         console.log('⏳ Notifications permission not yet requested');
     }
 });
+
+
+// ============================================================================
+// PWA INSTALLATION - Add to Home Screen
+// ============================================================================
+let deferredPrompt = null;
+
+// Capture the install prompt event
+window.addEventListener('beforeinstallprompt', (e) => {
+    console.log('📱 Install prompt available');
+    e.preventDefault();
+    deferredPrompt = e;
+    
+    // Show the install button
+    document.getElementById('install-shortcut-btn').style.display = 'block';
+});
+
+// When user clicks "Add to Home" button
+function installAsShortcut() {
+    console.log('📱 Install button clicked');
+    
+    // Check if native install prompt is available
+    if (deferredPrompt) {
+        // Show the native install prompt
+        deferredPrompt.prompt();
+        
+        // Wait for user choice
+        deferredPrompt.userChoice.then((choiceResult) => {
+            if (choiceResult.outcome === 'accepted') {
+                console.log('✅ User installed the app');
+                alert('🎉 App installed! Check your home screen.');
+            } else {
+                console.log('❌ User cancelled installation');
+            }
+            deferredPrompt = null;
+        });
+    } 
+    // If already installed
+    else if (window.matchMedia('(display-mode: standalone)').matches) {
+        alert('✅ App is already installed on your home screen!');
+    }
+    // Show manual instructions for iOS and other browsers
+    else {
+        const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent);
+        
+        if (isIOS) {
+            alert('📱 iOS Installation:\n\n' +
+                  '1. Tap the Share button (⎙) at the bottom\n' +
+                  '2. Scroll down and tap "Add to Home Screen"\n' +
+                  '3. Tap "Add" in the top-right\n\n' +
+                  '✅ The app will appear on your home screen!');
+        } else {
+            alert('📱 Add to Home Screen:\n\n' +
+                  '1. Open your browser menu (⋮)\n' +
+                  '2. Select "Add to Home screen" or "Install app"\n' +
+                  '3. Confirm installation\n\n' +
+                  '✅ The app will appear on your home screen!');
+        }
+    }
+}
+
+// When app is successfully installed
+window.addEventListener('appinstalled', () => {
+    console.log('🎉 App was installed successfully');
+    deferredPrompt = null;
+});
+
+// Show the install prompt
+async function showInstallPrompt() {
+    if (!deferredPrompt) {
+        console.log('Install prompt not available on this device');
+        return;
+    }
+    
+    // Show native install dialog
+    deferredPrompt.prompt();
+    
+    // Get user response
+    const { outcome } = await deferredPrompt.userChoice;
+    
+    if (outcome === 'accepted') {
+        console.log('✅ App installed successfully!');
+    } else {
+        console.log('User dismissed install');
+    }
+    
+    // Clear the prompt
+    deferredPrompt = null;
+}
+
+// When app is installed
+window.addEventListener('appinstalled', () => {
+    console.log('🎉 App installed! Opening as PWA...');
+});
+
+// Log if already running as installed app
+window.addEventListener('load', () => {
+    if (window.matchMedia('(display-mode: standalone)').matches) {
+        console.log('✅ Running as installed PWA app');
+    }
+});
+
+// ============================================================================
+// INSTALL AS SHORTCUT - Creates home screen bookmark with app icon
+// ============================================================================
+// ============================================================================
+// PWA INSTALLATION - Add to Home Screen
+// ============================================================================
+<!-- let deferredPrompt = null; -->
+
+// Capture the install prompt event
+window.addEventListener('beforeinstallprompt', (e) => {
+    console.log('📱 Install prompt available');
+    e.preventDefault();
+    deferredPrompt = e;
+});
+
+// When app is installed
+window.addEventListener('appinstalled', () => {
+    console.log('🎉 App installed successfully');
+    deferredPrompt = null;
+});
+
+async function installAsShortcut() {
+    const isIOS = /iphone|ipad|ipod/.test(navigator.userAgent.toLowerCase());
+    const isAndroid = /android/.test(navigator.userAgent.toLowerCase());
+    const isChrome = /chrome/.test(navigator.userAgent.toLowerCase());
+    const isStandalone = window.matchMedia('(display-mode: standalone)').matches;
+    
+    console.log('Install button clicked - Device:', { isIOS, isAndroid, isChrome, isStandalone });
+    
+    // Already installed
+    if (isStandalone) {
+        showSuccessMessage('✅ App is already installed on your home screen!');
+        return;
+    }
+    
+    // For Android/Desktop Chrome - Use native install prompt
+    if (deferredPrompt) {
+        console.log('✅ Using Chrome native install prompt...');
+        try {
+            deferredPrompt.prompt();
+            const { outcome } = await deferredPrompt.userChoice;
+            if (outcome === 'accepted') {
+                console.log('✅ App installed!');
+                showSuccessMessage('🎉 App installed! Check your home screen.');
+            } else {
+                console.log('❌ User cancelled installation');
+            }
+            deferredPrompt = null;
+        } catch (error) {
+            console.error('Install error:', error);
+        }
+        return;
+    }
+    
+    // For iPhone/iPad - Show iOS instructions
+    if (isIOS) {
+        showInstallGuide(
+            '📱 Add to iPhone Home Screen',
+            '1. Tap the Share button (⎙) at the bottom\n2. Scroll down and tap "Add to Home Screen"\n3. Tap "Add" in top-right corner\n4. App icon will appear on your home screen!',
+            'iOS'
+        );
+        return;
+    }
+    
+    // For Android Chrome (fallback if no install prompt)
+    if (isAndroid && isChrome) {
+        showInstallGuide(
+            '🤖 Add to Android Home Screen',
+            '1. Tap the menu (⋮) at top-right corner\n2. Tap "Add to Home screen"\n3. Tap "Add" to confirm\n4. App icon will appear on your home screen!',
+            'Android'
+        );
+        return;
+    }
+    
+    // For other Android browsers
+    if (isAndroid) {
+        showInstallGuide(
+            '🤖 Add to Home Screen',
+            '1. Open your browser menu\n2. Look for "Add to Home screen" option\n3. Confirm installation\n4. App will appear on home screen!',
+            'Android'
+        );
+        return;
+    }
+    
+    // Desktop fallback
+    showInstallGuide(
+        '💻 Install App',
+        'Look for the install icon (⊕) in your browser\'s address bar, or:\n\n1. Click browser menu\n2. Select "Install app" or "Add to Home screen"\n3. Confirm installation',
+        'Desktop'
+    );
+}
+
+// Show installation guide modal
+function showInstallGuide(title, instructions, type) {
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.7);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 10000;
+        padding: 1rem;
+        animation: fadeIn 0.2s ease;
+        backdrop-filter: blur(5px);
+    `;
+    
+    const card = document.createElement('div');
+    card.style.cssText = `
+        background: white;
+        border-radius: 20px;
+        padding: 2rem 1.5rem;
+        max-width: 420px;
+        width: 100%;
+        box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        animation: slideUp 0.3s ease;
+        text-align: center;
+    `;
+    
+    card.innerHTML = `
+        <div style="font-size: 3em; margin-bottom: 0.5rem;">📲</div>
+        <h2 style="color: #667eea; font-size: 1.4em; margin-bottom: 1rem; font-weight: bold;">${title}</h2>
+        <p style="color: #555; font-size: 0.95em; margin-bottom: 1.5rem; white-space: pre-line; line-height: 1.8; text-align: left;">${instructions}</p>
+        <button style="
+            width: 100%;
+            padding: 1rem;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-weight: bold;
+            font-size: 1.1em;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        " onmouseover="this.style.transform='scale(1.02)'" onmouseout="this.style.transform='scale(1)'" onclick="this.closest('div[style*=fixed]').remove()">
+            Got it! 👍
+        </button>
+    `;
+    
+    modal.appendChild(card);
+    document.body.appendChild(modal);
+    
+    // Close on background click
+    modal.onclick = (e) => {
+        if (e.target === modal) {
+            modal.remove();
+        }
+    };
+    
+    // Add animations if not already present
+    if (!document.getElementById('install-animations')) {
+        const style = document.createElement('style');
+        style.id = 'install-animations';
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; }
+                to { opacity: 1; }
+            }
+            @keyframes slideUp {
+                from {
+                    transform: translateY(30px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateY(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+}
+
+// Show success message
+function showSuccessMessage(message) {
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        font-weight: bold;
+        font-size: 0.95em;
+        z-index: 10001;
+        box-shadow: 0 4px 20px rgba(39, 174, 96, 0.4);
+        animation: slideDown 0.3s ease;
+    `;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.animation = 'fadeOut 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, 3000);
+    
+    // Add animation
+    if (!document.getElementById('toast-animation')) {
+        const style = document.createElement('style');
+        style.id = 'toast-animation';
+        style.textContent = `
+            @keyframes slideDown {
+                from {
+                    transform: translate(-50%, -100px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translate(-50%, 0);
+                    opacity: 1;
+                }
+            }
+            @keyframes fadeOut {
+                to { opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    }
+}
+// Show success message
+function showSuccessMessage(message) {
+    const toast = document.createElement('div');
+    toast.style.cssText = `
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+        color: white;
+        padding: 1rem 1.5rem;
+        border-radius: 10px;
+        font-weight: bold;
+        z-index: 1001;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        animation: slideDown 0.3s ease;
+    `;
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.style.animation = 'slideUp 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+    }, 2000);
+}
+
+// Register service worker (optional - for offline support)
+if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+        // Create a simple service worker for caching
+        const swCode = `
+            const CACHE_NAME = 'rainfall-forecast-v1';
+            const urlsToCache = [
+                '/',
+                '/mobile_app.html',
+                '/app-icon.png',
+                '/manifest.json'
+            ];
+            
+            self.addEventListener('install', (event) => {
+                console.log('Service Worker installing...');
+                event.waitUntil(
+                    caches.open(CACHE_NAME)
+                        .then((cache) => cache.addAll(urlsToCache))
+                        .then(() => self.skipWaiting())
+                );
+            });
+            
+            self.addEventListener('activate', (event) => {
+                console.log('Service Worker activating...');
+                event.waitUntil(self.clients.claim());
+            });
+            
+            self.addEventListener('fetch', (event) => {
+                if (event.request.method !== 'GET') return;
+                
+                event.respondWith(
+                    caches.match(event.request)
+                        .then((response) => response || fetch(event.request))
+                        .catch(() => {
+                            if (event.request.destination === 'document') {
+                                return caches.match('/mobile_app.html');
+                            }
+                        })
+                );
+            });
+        `;
+        
+        try {
+            const blob = new Blob([swCode], { type: 'application/javascript' });
+            const swUrl = URL.createObjectURL(blob);
+            navigator.serviceWorker.register(swUrl)
+                .then(reg => console.log('✅ Service Worker registered'))
+                .catch(err => console.log('⚠️ Service Worker registration failed:', err));
+        } catch (error) {
+            console.log('Service Worker not available');
+        }
+    });
+}
     </script>
 </body>
 </html>

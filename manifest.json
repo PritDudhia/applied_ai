@@ -1,21 +1,55 @@
 {
-  "name": "AI Monsoon Forecasting",
-  "short_name": "Monsoon Alert",
-  "description": "Smart farming weather assistant for Indian farmers",
+  "name": "Canada Rainfall Forecasting",
+  "short_name": "Rain Forecast",
+  "description": "Smart farming weather assistant for Canadian farmers - Get AI-powered rainfall forecasts with crop recommendations",
   "start_url": "/mobile_app.html",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#667eea",
+  "orientation": "portrait-primary",
+  "background_color": "#ffffff",
   "theme_color": "#2196F3",
-  "icons": [
+  "screenshots": [
     {
       "src": "/app-icon.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "form_factor": "narrow"
     },
     {
       "src": "/app-icon.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "form_factor": "wide"
+    }
+  ],
+  "icons": [
+    {
+      "src": "/app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/app-icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["weather", "productivity", "agriculture"],
+  "shortcuts": [
+    {
+      "name": "Get Forecast",
+      "short_name": "Forecast",
+      "description": "Quick access to rainfall forecast",
+      "url": "/mobile_app.html?action=forecast",
+      "icons": [{"src": "/app-icon.png", "sizes": "192x192", "type": "image/png"}]
     }
   ]
 }

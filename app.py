@@ -1828,17 +1828,40 @@ CORS(app)
 # Set random seed for reproducibility but allow variation
 np.random.seed(None)
 
-# Load trained model
+model = None
+feature_names = []
+ensemble_models = {}
+model_note_text = None
 try:
-    model = joblib.load('models/monsoon_model_xgboost.pkl')
-    feature_names = joblib.load('models/feature_names_xgboost.pkl')
-    print("🚀 XGBoost Model loaded successfully!")
-    print(f"📊 Model expects {len(feature_names)} features")
+    if os.path.exists('models/canada_rain_model_xgboost.pkl') and os.path.exists('models/canada_rain_model_randomforest.pkl') and os.path.exists('models/canada_feature_names_xgboost.pkl'):
+        xgb_model = joblib.load('models/canada_rain_model_xgboost.pkl')
+        rf_model = joblib.load('models/canada_rain_model_randomforest.pkl')
+        feature_names = joblib.load('models/canada_feature_names_xgboost.pkl')
+        ensemble_models['xgb'] = xgb_model
+        ensemble_models['rf'] = rf_model
+        model = xgb_model  # default single model reference
+        print("🚀 Canada XGBoost + RandomForest Ensemble loaded successfully!")
+        print(f"📊 Canada models expect {len(feature_names)} features")
+        model_note_text = 'Model trained on Canada data (proof-of-concept). Using XGBoost + RandomForest ensemble.'
+    elif os.path.exists('models/canada_rain_model_xgboost.pkl') and os.path.exists('models/canada_feature_names_xgboost.pkl'):
+        model = joblib.load('models/canada_rain_model_xgboost.pkl')
+        feature_names = joblib.load('models/canada_feature_names_xgboost.pkl')
+        print("🚀 Canada XGBoost Model loaded successfully!")
+        print(f"📊 Canada model expects {len(feature_names)} features")
+        model_note_text = 'Model trained on Canada data (proof-of-concept). Consider expanding training data for production.'
+    else:
+        # Fallback to previous monsoon model
+        model = joblib.load('models/monsoon_model_xgboost.pkl')
+        feature_names = joblib.load('models/feature_names_xgboost.pkl')
+        print("🚀 XGBoost Model loaded successfully (fallback)!")
+        print(f"📊 Model expects {len(feature_names)} features")
+        model_note_text = 'Model was originally trained for Indian monsoon patterns — consider retraining with Canadian data for optimal results'
 except Exception as e:
     print(f"⚠ Model loading error: {e}")
     print("💡 Please run train_model.py first")
     model = None
     feature_names = []
+    ensemble_models = {}
 
 class NASAPowerAPI:
     """NASA POWER API for weather data"""
@@ -1989,9 +2012,16 @@ def create_prediction_features(df):
         df['humidity_change'] = df['humidity'].diff()
     
     # Seasonal markers
-    df['is_pre_monsoon'] = ((df['month'] >= 3) & (df['month'] <= 5)).astype(int)
-    df['is_monsoon_season'] = ((df['month'] >= 6) & (df['month'] <= 9)).astype(int)
-    df['is_post_monsoon'] = ((df['month'] >= 10) & (df['month'] <= 12)).astype(int)
+    # Canadian seasonal markers (winter/spring/summer/fall)
+    df['is_winter'] = ((df['month'] == 12) | (df['month'] <= 2)).astype(int)
+    df['is_spring'] = ((df['month'] >= 3) & (df['month'] <= 5)).astype(int)
+    df['is_summer'] = ((df['month'] >= 6) & (df['month'] <= 8)).astype(int)
+    df['is_fall'] = ((df['month'] >= 9) & (df['month'] <= 11)).astype(int)
+
+    # Keep legacy monsoon flags (for compatibility) but set to zero for non-Indian locations
+    df['is_pre_monsoon'] = 0
+    df['is_monsoon_season'] = 0
+    df['is_post_monsoon'] = 0
     
     # Weather interactions
     df['temp_humidity_index'] = df['temperature'] * (df['humidity'] / 100)
@@ -2140,87 +2170,153 @@ def predict_future_dates_ADVANCED(df_historical, target_date, model, feature_nam
     return predictions
 
 def generate_farming_advice(probability, month, location_name, forecast_date, days_ahead):
-    """Generate farming advice based on prediction"""
-    
-    # Determine season
-    if month in [6, 7, 8, 9]:
-        season = "Southwest Monsoon Season"
-        season_context = f"🌧️ Peak monsoon period (June-September) - Forecast for {days_ahead} days ahead"
-    elif month in [3, 4, 5]:
-        season = "Pre-Monsoon Season"
-        season_context = f"☀️ Pre-monsoon period - Monsoon onset prediction for {days_ahead} days ahead"
-    elif month in [10, 11]:
-        season = "Post-Monsoon/Northeast Monsoon"
-        season_context = f"🍂 Post-monsoon period - Forecast for {days_ahead} days ahead"
+    """
+    Generate farming advice for Canadian agricultural conditions.
+    Recommended crops vary by season AND rainfall probability for realistic conditions.
+    """
+
+    # 🌦️ Canada's seasonal classification
+    if month in [5, 6]:
+        season = "Late Spring – Pre-Growing Season"
+        season_context = f"🌱 Soil warming period – Forecast for the next {days_ahead} days"
+    elif month in [7, 8]:
+        season = "Peak Summer – Main Growing Season"
+        season_context = f"☀️ Prime crop growth period – Forecast for {days_ahead} days ahead"
+    elif month in [9]:
+        season = "Late Summer – Early Harvest Season"
+        season_context = f"🌾 Harvest preparation season – Forecast for {days_ahead} days ahead"
+    elif month in [10]:
+        season = "Fall – Harvest & Frost-Risk Season"
+        season_context = f"🍂 High frost-risk period – Forecast for {days_ahead} days ahead"
+    elif month in [11,12,1,2,3]:
+        season = "Winter – Dormant/Planning Season"
+        season_context = f"❄️ Winter weather outlook for {days_ahead} days ahead"
     else:
-        season = "Winter Season"
-        season_context = f"❄️ Winter period - Forecast for {days_ahead} days ahead"
+        season = "Early Spring – Soil Thawing Season"
+        season_context = f"🌤️ Transition into planting season – Forecast for {days_ahead} days ahead"
+
+    # Crop selection based on BOTH season AND probability
+    # Late Spring (May-June) - Planting Season
+    if month in [5, 6]:
+        if probability >= 0.7:
+            crops = ["Canola", "Spring Wheat", "Barley", "Field Peas", "Lentils"]
+        elif probability >= 0.5:
+            crops = ["Spring Wheat", "Canola", "Oats", "Pulses", "Flax"]
+        elif probability >= 0.3:
+            crops = ["Barley", "Oats", "Canola", "Field Peas", "Canaryseed"]
+        else:
+            crops = ["Spring Wheat", "Durum Wheat", "Mustard", "Safflower", "Buckwheat"]
     
+    # Summer (July-August) - Growing Season
+    elif month in [7, 8]:
+        if probability >= 0.7:
+            crops = ["Corn", "Soybeans", "Potatoes", "Sugar Beets", "Sunflower"]
+        elif probability >= 0.5:
+            crops = ["Corn", "Soybeans", "Sunflower", "Canola", "Potatoes"]
+        elif probability >= 0.3:
+            crops = ["Soybeans", "Sunflower", "Field Peas", "Beans", "Corn"]
+        else:
+            crops = ["Sunflower", "Mustard", "Chickpea", "Lentils", "Canola"]
+    
+    # Early Fall (September) - Harvest Prep
+    elif month in [9]:
+        if probability >= 0.7:
+            crops = ["Winter Wheat", "Rye", "Winter Barley", "Winter Peas", "Fall Brassicas"]
+        elif probability >= 0.5:
+            crops = ["Winter Wheat", "Winter Barley", "Winter Rye", "Hairy Vetch", "Clover"]
+        elif probability >= 0.3:
+            crops = ["Winter Wheat", "Rye", "Winter Oats", "Winter Lentils", "Crimson Clover"]
+        else:
+            crops = ["Winter Wheat", "Durum Wheat", "Winter Rye", "Triticale", "Forage Radish"]
+    
+    # Fall Harvest (October) - Frost Risk
+    elif month in [10]:
+        if probability >= 0.7:
+            crops = ["Winter Wheat", "Winter Rye", "Winter Barley", "Cover Crops", "Winter Peas"]
+        elif probability >= 0.5:
+            crops = ["Winter Wheat", "Winter Rye", "Winter Barley", "Alfalfa", "Red Clover"]
+        elif probability >= 0.3:
+            crops = ["Winter Wheat", "Winter Rye", "Hairy Vetch", "Clover", "Alfalfa"]
+        else:
+            crops = ["Winter Wheat", "Winter Rye", "Forage Radish", "Cover Crops", "Winter Vetch"]
+    
+    # Winter (Nov-Mar) - Dormant Season - Only stored/established crops
+    elif month in [11, 12, 1, 2, 3]:
+        if probability >= 0.7:
+            crops = ["Winter Wheat (established)", "Winter Rye", "Perennial Alfalfa", "Winter Barley", "Stored Harvest"]
+        elif probability >= 0.5:
+            crops = ["Winter Wheat", "Winter Rye", "Alfalfa", "Winter Peas", "Perennial Pasture"]
+        elif probability >= 0.3:
+            crops = ["Winter Wheat", "Rye", "Winter Barley", "Established Alfalfa", "Winter Oats"]
+        else:
+            crops = ["Winter Wheat (cold hardy)", "Rye", "Winter Barley", "Cold-hardy Pasture", "Hairy Vetch"]
+    
+    # Early Spring (April) - Soil Thaw
+    else:
+        if probability >= 0.7:
+            crops = ["Spring Peas", "Spring Barley", "Spring Wheat", "Forage Oats", "Radish"]
+        elif probability >= 0.5:
+            crops = ["Spring Wheat", "Spring Barley", "Spring Peas", "Oats", "Early Vegetables"]
+        elif probability >= 0.3:
+            crops = ["Spring Barley", "Oats", "Spring Wheat", "Spring Pulses", "Early Greens"]
+        else:
+            crops = ["Spring Wheat", "Oats", "Durum Wheat", "Spring Peas", "Canola"]
+
+    # 🌧️ Probability-based actions and alert levels
     if probability >= 0.7:
         level = "HIGH"
-        message = f"Strong monsoon activity predicted for {location_name} on {forecast_date}!"
-        advice = "Heavy rainfall expected. Prepare drainage, protect crops from excess water."
-        crops = ["Rice", "Maize", "Cotton", "Sugarcane", "Groundnut", "Soybean"]
+        message = f"High likelihood of significant rainfall expected near {location_name} on {forecast_date}."
+        advice = "Expect wet conditions. Protect fields from excessive moisture."
         actions = [
-            "🌱 Perfect time for planting water-intensive crops",
-            "🚜 Ensure proper field drainage to prevent waterlogging",
-            "💧 Set up rainwater harvesting systems",
-            "🔧 Inspect irrigation equipment before monsoon arrives",
-            "📦 Protect stored seeds from moisture",
-            "🛡️ Apply preventive fungicides for crop protection"
+            "🚜 Delay seeding or field spray operations until soil drains",
+            "🌧️ Check low-lying fields for flooding risk",
+            "🛡️ Consider fungicide protection for cereal & soybean crops",
+            "🚰 Ensure field drainage systems are clear",
+            "📦 Protect stored grain from moisture exposure",
         ]
-        timeline = f"Prepare immediately - monsoon expected in {days_ahead} days"
-        risk_level = "Low drought risk, prepare for potential flooding"
-        
+        timeline = f"Prepare immediately – rainfall expected in {days_ahead} days"
+        risk_level = "Low drought risk, moderate to high flood potential"
+
     elif probability >= 0.5:
         level = "MEDIUM HIGH"
-        message = f"Moderate to high monsoon activity expected in {location_name} by {forecast_date}."
-        advice = "Good conditions predicted. Plan crop activities accordingly."
-        crops = ["Rice", "Cotton", "Maize", "Pulses", "Vegetables", "Millets"]
+        message = f"Moderate rainfall likely for {location_name} around {forecast_date}."
+        advice = "Good moisture conditions for crop development."
         actions = [
-            "🌾 Good window for planting medium water-requirement crops",
-            "📊 Start soil preparation now",
-            "🌡️ Monitor weather updates daily",
-            "💧 Prepare irrigation as backup",
-            "🌿 Consider staggered planting",
-            "📅 Plan harvesting schedule for current crops"
+            "🌾 Ideal timing for nitrogen application if soil is workable",
+            "☀️ Monitor temperatures for heat stress",
+            "🧪 Check soil nutrient levels to prepare for growth surge",
+            "🌿 Consider staged planting depending on soil moisture",
         ]
-        timeline = f"Start preparation now - activity expected in {days_ahead} days"
-        risk_level = "Moderate - balanced conditions predicted"
-        
+        timeline = f"Start planning – rainfall expected in {days_ahead} days"
+        risk_level = "Balanced conditions"
+
     elif probability >= 0.3:
         level = "MEDIUM"
-        message = f"Uncertain monsoon patterns predicted for {location_name} around {forecast_date}."
-        advice = "Exercise caution. Maintain irrigation readiness as backup."
-        crops = ["Millets", "Sorghum", "Groundnut", "Pulses", "Cotton"]
+        message = f"Uncertain rainfall patterns near {location_name} on {forecast_date}."
+        advice = "Prepare for mixed wet/dry conditions."
         actions = [
-            "🏜️ Consider drought-resistant varieties as backup",
-            "💦 Ensure irrigation systems are operational",
-            "🌱 Use drip irrigation for efficiency",
-            "🛢️ Build water storage capacity",
-            "📈 Diversify crop portfolio",
-            "🔬 Test soil moisture regularly"
+            "💦 Keep irrigation ready (especially for vegetables)",
+            "🌡️ Monitor for early heat-stress during July–August",
+            "🌱 Consider drought-tolerant varieties if planting soon",
+            "🪵 Maintain soil moisture using mulching for small farms",
         ]
-        timeline = f"Prepare for uncertainty over next {days_ahead} days"
-        risk_level = "Moderate to High - prepare for variable conditions"
-        
+        timeline = f"Monitor weather closely over the next {days_ahead} days"
+        risk_level = "Moderate variability"
+
     else:
         level = "LOW"
-        message = f"Low monsoon probability for {location_name} on {forecast_date}. Dry conditions likely."
-        advice = "Critical: Prioritize drought management strategies."
-        crops = ["Millets", "Sorghum", "Groundnut", "Chickpea", "Sesame"]
+        message = f"Low rainfall probability for {location_name} on {forecast_date}. Dry conditions expected."
+        advice = "Prioritize drought-management strategies."
         actions = [
-            "🌵 Plant only drought-resistant crops",
-            "💧 Implement water conservation measures NOW",
-            "🚰 Maximize drip irrigation efficiency",
-            "🌾 Reduce planted area to match water availability",
-            "📊 Monitor groundwater levels",
-            "🔄 Consider crop insurance",
-            "🌱 Apply mulching to retain soil moisture"
+            "🌾 Plant drought-tolerant crops or varieties",
+            "💧 Reduce irrigation frequency but use targeted deep irrigation",
+            "🌿 Avoid applying fertilizer before expected dry spell",
+            "🛢️ Conserve stored water for critical growth stages",
+            "☀️ Implement soil-moisture retention practices (mulching)",
         ]
-        timeline = f"Immediate action required - dry period ahead ({days_ahead} days)"
-        risk_level = "HIGH - Drought conditions very likely"
-    
+        timeline = f"Act immediately – dry spell likely for {days_ahead} days"
+        risk_level = "High drought risk"
+
     return {
         "level": level,
         "message": message,
@@ -2271,7 +2367,7 @@ def health_check():
         'timestamp': datetime.now().isoformat()
     })
 
-@app.route('/api/locations/countries', methods=['GET'])
+@app.route('/api/locations/countries', methods=['GET'], endpoint='get_countries_route_v2')
 def get_countries_route():
     try:
         countries = get_countries()
@@ -2279,7 +2375,7 @@ def get_countries_route():
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-@app.route('/api/locations/states/<country>', methods=['GET'])
+@app.route('/api/locations/states/<country>', methods=['GET'], endpoint='get_states_route_v2')
 def get_states_route(country):
     try:
         states = get_states(country)
@@ -2287,7 +2383,7 @@ def get_states_route(country):
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
-@app.route('/api/locations/cities/<country>/<state>', methods=['GET'])
+@app.route('/api/locations/cities/<country>/<state>', methods=['GET'], endpoint='get_cities_route_v2')
 def get_cities_route(country, state):
     try:
         cities = get_cities(country, state)
@@ -2295,15 +2391,49 @@ def get_cities_route(country, state):
     except Exception as e:
         return jsonify({'error': str(e)}), 500
 
+
 @app.route('/api/locations/popular', methods=['GET'])
 def get_popular_route():
+    """Return popular agricultural regions (Canada-focused)."""
     try:
         regions = get_popular_regions()
+        # Ensure country field for consistency
         for region in regions:
-            region['country'] = 'India'
+            region['country'] = 'Canada'
         return jsonify({'regions': regions})
     except Exception as e:
         return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/locations/countries', methods=['GET'])
+def get_countries_route():
+    """Return list of available countries."""
+    try:
+        countries = get_countries()
+        return jsonify({'countries': countries})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/locations/states/<country>', methods=['GET'])
+def get_states_route(country):
+    """Return list of states/provinces for a country."""
+    try:
+        states = get_states(country)
+        return jsonify({'states': states})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
+
+@app.route('/api/locations/cities/<country>/<state>', methods=['GET'])
+def get_cities_route(country, state):
+    """Return list of cities for a state/province."""
+    try:
+        cities = get_cities(country, state)
+        return jsonify({'cities': cities})
+    except Exception as e:
+        return jsonify({'error': str(e)}), 500
+
 
 @app.route('/api/forecast', methods=['POST'])
 def get_forecast():
@@ -2339,12 +2469,97 @@ def get_forecast():
         # Calculate target date
         target_date = datetime.now() + timedelta(days=forecast_days)
         
-        # Use ADVANCED prediction
-        future_predictions = predict_future_dates_ADVANCED(df, target_date, model, feature_names)
-        
+        # Generate future-day predictions by simulating realistic next-day weather
+        # and iteratively re-computing features so the model can predict.
+        future_predictions = []
+        try:
+            df_features = create_prediction_features(df.copy())
+            evolving_df = df_features.copy()
+            current_date = df['date'].max()
+
+            for day_offset in range(1, forecast_days + 1):
+                future_date = current_date + timedelta(days=day_offset)
+
+                # Simple simulation: use recent rolling means with light noise
+                last_window = evolving_df.tail(7)
+                sim = {}
+                for col in ['temperature', 'humidity', 'pressure', 'wind_speed', 'rainfall']:
+                    if col in last_window.columns and len(last_window) > 0:
+                        meanv = float(last_window[col].mean())
+                        # small relative noise
+                        noise = np.random.normal(0, max(0.1, abs(meanv) * 0.05))
+                        sim[col] = max(0.0, meanv + noise)
+                    else:
+                        sim[col] = 0.0
+
+                new_row = {
+                    'date': future_date,
+                    'temperature': sim['temperature'],
+                    'humidity': sim['humidity'],
+                    'pressure': sim['pressure'],
+                    'wind_speed': sim['wind_speed'],
+                    'rainfall': sim['rainfall']
+                }
+
+                evolving_df = pd.concat([evolving_df, pd.DataFrame([new_row])], ignore_index=True)
+                # Recompute features for the extended dataframe
+                evolving_df = create_prediction_features(evolving_df)
+
+                latest_row = evolving_df.iloc[-1]
+
+                # Prepare feature vector for the model and ensure all expected features exist
+                X_pred = pd.DataFrame([latest_row]).copy()
+                missing_features = set(feature_names) - set(X_pred.columns)
+                for mf in missing_features:
+                    X_pred[mf] = 0
+                X_pred = X_pred.reindex(columns=feature_names, fill_value=0)
+
+                # Make prediction (robust to models without predict_proba)
+                try:
+                    def _get_prob(mdl, X):
+                        try:
+                            if hasattr(mdl, 'predict_proba'):
+                                return float(mdl.predict_proba(X)[0][1])
+                            elif hasattr(mdl, 'decision_function'):
+                                sc = float(mdl.decision_function(X)[0])
+                                return 1.0 / (1.0 + np.exp(-sc))
+                            else:
+                                p = int(mdl.predict(X)[0])
+                                return float(p)
+                        except Exception as ex:
+                            print(f"   ⚠️ Model probability error: {ex}")
+                            return 0.0
+
+                    # If ensemble models are available, average their probabilities
+                    if ensemble_models and 'xgb' in ensemble_models and 'rf' in ensemble_models:
+                        prob_xgb = _get_prob(ensemble_models['xgb'], X_pred)
+                        prob_rf = _get_prob(ensemble_models['rf'], X_pred)
+                        prob = float((prob_xgb + prob_rf) / 2.0)
+                    else:
+                        prob = _get_prob(model, X_pred)
+
+                    pred_label = int(prob >= 0.5)
+                except Exception as e:
+                    print(f"⚠ Prediction error on {future_date}: {e}")
+                    prob = 0.0
+                    pred_label = 0
+
+                future_predictions.append({
+                    'date': future_date,
+                    'probability': prob,
+                    'prediction': pred_label,
+                    'weather': sim
+                })
+
+        except Exception as e:
+            print(f"❌ Error generating future predictions: {e}")
+            import traceback
+            traceback.print_exc()
+            return jsonify({'error': f'Error generating forecast: {str(e)}'}), 500
+
         if not future_predictions:
             return jsonify({'error': 'Unable to generate forecast'}), 500
-        
+
         # Get target date prediction
         target_prediction = future_predictions[-1]
         probability = target_prediction['probability']
@@ -2401,6 +2616,7 @@ def get_forecast():
                 'target_date': target_date.strftime('%Y-%m-%d'),
                 'days_ahead': forecast_days,
                 'monsoon_probability': float(probability),
+                'rain_probability': float(probability),
                 'prediction': 'Rain Likely' if target_prediction['prediction'] == 1 else 'Dry Conditions',
                 'confidence': confidence,
                 'forecast_generated': datetime.now().isoformat()
@@ -2414,6 +2630,8 @@ def get_forecast():
                 'model': 'XGBoost AI',
                 'last_data_date': df['date'].max().strftime('%Y-%m-%d')
             },
+            # include model note when available
+            'model_note': model_note_text if 'model_note_text' in globals() or 'model_note_text' in locals() else None,
             # Add raw data for export
             'export_data': {
                 'historical_data': df.tail(30).to_dict('records'),
@@ -2448,7 +2666,7 @@ def export_csv():
         
         # SECTION 1: Report Header
         writer.writerow(['=' * 100])
-        writer.writerow(['MONSOON FORECAST REPORT - COMPLETE DATA EXPORT'])
+        writer.writerow(['CANADA RAINFALL FORECAST REPORT - COMPLETE DATA EXPORT'])
         writer.writerow(['=' * 100])
         writer.writerow([])
         
@@ -2583,11 +2801,11 @@ def export_json():
         # Create comprehensive export data
         export_data = {
             'report_metadata': {
-                'report_generated': datetime.now().isoformat(),
-                'report_type': 'Complete Monsoon Forecast with Historical Data',
-                'data_source': 'NASA POWER API',
-                'ai_model': 'XGBoost Machine Learning'
-            },
+                    'report_generated': datetime.now().isoformat(),
+                    'report_type': 'Complete Canada Rainfall Forecast with Historical Data',
+                    'data_source': 'NASA POWER API',
+                    'ai_model': 'XGBoost Machine Learning'
+                },
             'location': data['location'],
             'forecast_summary': data['forecast'],
             'daily_forecast': data['daily_forecast'],
@@ -2712,12 +2930,12 @@ def export_raw_nasa_data():
 
 if __name__ == '__main__':
     print("\n" + "="*70)
-    print("🌧️  AI-DRIVEN MONSOON FORECASTING API")
+    print("  AI-DRIVEN MONSOON FORECASTING API")
     print("     ADVANCED WEATHER SIMULATION ENGINE")
     print("="*70)
-    print("🚀 Starting Flask server...")
-    print("📡 API: http://localhost:5000")
-    print("🌐 Dashboard: http://localhost:5000")
+    print(" Starting Flask server...")
+    print(" API: http://localhost:5000")
+    print(" Dashboard: http://localhost:5000")
     print("="*70 + "\n")
     
     app.run(debug=True, host='0.0.0.0', port=5000)
